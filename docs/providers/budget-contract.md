@@ -1,10 +1,10 @@
 # Provider budget contract
 
-Status is design only under MQ-004. The current
-tree has no provider request, usage ledger, project budget or QA session budget
-implementation. The FastAPI operator session is an authentication session. The
-limits and states below must be implemented and verified before provider egress
-can be enabled. MQ-004 sends no provider requests.
+MQ-005 enforces this contract for the opt-in local fixture gateway. It uses one
+server-selected project and persisted QA session under the existing
+single-operator boundary. The FastAPI operator session authenticates the
+caller. QA session accounting survives logout and process restart.
+The fixture sends no network requests and has no credentials.
 
 ## Scope and charge ceiling
 
@@ -96,4 +96,94 @@ unresolved holds, successful and duplicate settlement, verified zero charge,
 over-ceiling settlement, and a process interruption around commit or dispatch.
 Assert zero adapter sends for denied and unverifiable budgets. Run the
 concurrency and accounting tests on every supported database before enabling
-egress. These are planned implementation acceptance tests.
+egress. MQ-005 verifies the SQLite fixture path. Each future adapter and database needs its own enablement evidence.
+
+## MQ-005 runtime and storage
+
+- The fixture uses USD cents, a UTC calendar day for the project and lifetime
+  accounting for the QA session. The server binds the authenticated operator
+  to `local-project/local-session` and supplies versioned fixture ceilings of
+  10 cents for the primary and 7 cents for the fallback. The request body
+  supplies a UUID and an optional allowlisted test scenario. It cannot supply
+  scope, destination, payload bytes, tariff or monetary amounts.
+- Each SQLite operation opens a fresh connection. `BEGIN IMMEDIATE` takes the
+  single writer lock before reading either budget and holds it through the
+  reservation commit. A separate write transaction rechecks both balances
+  and route authorization and durably records intent. The adapter is
+  called only after that transaction commits. A one-second SQLite lock wait,
+  missing file, unsupported schema or other SQLite error fails closed.
+  An unsettled attempt counts at its full ceiling in every later project
+  window. Settlement replaces the hold at both scopes and attributes project
+  usage to the attempt's original UTC day.
+- Uniqueness is scoped to project, QA session, request UUID and attempt
+  ordinal. The record binds the fixture scenario, route, tariff, currency
+  and ceiling. Replaying the UUID returns the current first-attempt receipt
+  if dispatch intent is already recorded. A reservation with no intent can
+  be claimed once on replay after revalidation. A replay does not restart a
+  retry/fallback chain whose first attempt already recorded intent. The live
+  route tries at most two attempts and returns the last attempt it reached
+  or the budget rejection. A failed first reservation never tries the
+  cheaper fallback.
+- The fixture meter sends immutable event IDs. The ledger keys events by
+  route and event ID, and stores source, amount, timestamp and the referenced
+  reservation with its tariff. A correction must name the current event it
+  supersedes. Duplicate events preserve the current settlement, including
+  a newer correction. An initial settlement requires recorded intent.
+  The retry scenario uses verified zero charge for the first attempt. The
+  fallback scenario leaves the first hold pending and budgets the second
+  separately. A timeout or missing usage keeps the committed hold pending.
+  The trusted settlement method can apply a later event. There is no
+  automatic expiry, release or reopening workflow.
+- A verified overrun replaces the hold with the full actual and persistently
+  suspends the route, project and QA session. Subsequent reservations and
+  claims for those scopes fail even if the remaining balance would cover
+  the request. Already committed dispatch intents may still incur a charge.
+  The admission ceiling limits authorized reservations. An external
+  provider could charge more, so the ledger records the overrun and blocks
+  further authorization without promising an external billing cap.
+- HTTP denial details include a stable `reason` and a `limit_scope` for
+  `budget_exceeded`. Storage failures return `budget_unverifiable`.
+  Attempts and usage events persist in SQLite across process restarts. To
+  collect rejected decisions too, configure the
+  `nexvary_mq.budget` logger at INFO with a restricted sink. Its audit
+  fields contain fixture scope IDs, attempt identity, decision and amounts.
+
+## Local setup and rollback
+
+Use SQLite 3.37 or later for the strict tables. Use an absolute path on a
+single host's local filesystem, in a directory writable only by the service
+owner. Keep the database and SQLite sidecar files in the same private
+directory. Initialize once from the checkout with the locked runtime:
+
+```sh
+umask 077
+install -d -m 700 /path/to/private-mq-data
+uv run --locked python -m nexvary_mq.local_provider \
+  /path/to/private-mq-data/budget.sqlite3 --project-cents 16 --session-cents 16
+```
+
+Initialization creates and seeds schema version 1 atomically and refuses to
+reinitialize an existing version. Amounts are integers from zero through
+1,000,000,000,000 cents. Dispatch opens the existing database in read/write
+mode without creating it. A missing or unknown schema stays unavailable.
+Keep the private ledger across application restarts. Use a consistent
+SQLite backup and preserve pending records before any future migration.
+
+Set `NEXVARY_LOCAL_PROVIDER_LEDGER` to that database, set
+`NEXVARY_LOCAL_HTTP=1`, and configure the existing loopback
+`NEXVARY_ORIGIN` and `NEXVARY_OPERATOR_TOKEN_SHA256`. Bind Uvicorn to
+loopback, for example
+`uv run --locked uvicorn nexvary_mq.api:app --host 127.0.0.1 --port 3819`
+with origin `http://127.0.0.1:3819`. Log in through `POST /api/session`
+using the configured operator bearer token and matching `Origin`. Send the
+resulting session cookie and the same `Origin` on
+`POST /api/operator/local-provider/dispatch`. Use a new UUID for each new
+logical request. The fixture accepts `success`, `retry`, `fallback`,
+`missing_usage`, `disconnect` and `overrun` scenarios. With the sample caps,
+one `success` settles 6 cents, one `disconnect` then holds 10 cents and
+a third request returns HTTP 429. A restart preserves the result.
+
+Rollback by unsetting `NEXVARY_LOCAL_PROVIDER_LEDGER` and restarting the API.
+Keep the database for accounting and review. The endpoint is registered only
+when the ledger is explicitly enabled and the operator is configured for
+local HTTP. The fixture is scoped to local acceptance on one host.

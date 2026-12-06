@@ -30,6 +30,13 @@ against one authorized Android 9 AVD. The CLI checks the assigned target and APK
 digest before install, pins the ADB transport and bounds command execution.
 Dedicated host identity, storage and egress controls remain deployment
 prerequisites. The [provider budget contract](docs/providers/budget-contract.md)
-defines atomic reservation and reconciliation. Provider dispatch and ledger
-enforcement are pending implementation. See the
+defined atomic reservation and reconciliation in MQ-004. See the
 [MQ-004 handover](docs/handover/2026-12-06-mq-004.md).
+
+MQ-005 enforces the project and QA session budgets in a durable SQLite ledger
+before the opt-in local provider dispatch path can send. Each retry and
+fallback requires its own reservation and confirmed dispatch intent. Unknown
+usage keeps the hold and a reported overrun suspends the route and scopes.
+The local fixture performs no network I/O. Live provider enablement remains
+gated on trusted metering, enforceable tariffs and deployment controls. See
+the [MQ-005 handover](docs/handover/2026-12-06-mq-005.md).
