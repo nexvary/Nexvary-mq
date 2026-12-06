@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity"
+  },
+  "device": {
+    "type": "android_emulator",
+    "serial": "emulator-5554",
+    "avd_name": "mq-004-other",
+    "adb_server_protocol": 41,
+    "transport_id": 1
+  },
+  "commands": [
+    {
+      "step": "adb_client_version",
+      "argv": [
+        "adb",
+        "version"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "devices",
+        "-l"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "target_serial",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "get-serialno"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "boot_state",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "emulator_check",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.boot.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_kernel_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    }
+  ],
+  "install": "pending",
+  "launch": "pending",
+  "crash_events": {
+    "status": "not_attempted",
+    "events": []
+  },
+  "failure": "avd_not_assigned"
+}

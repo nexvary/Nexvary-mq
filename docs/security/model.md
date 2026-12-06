@@ -31,3 +31,6 @@ untrusted. Store project evidence under scoped identifiers and validate archive
 paths and sizes before extraction. Separate execution and provider credentials.
 Require project and target authorization, egress restrictions, redaction and
 typed allowlisted actions before enabling workers.
+
+The local Android CLI has its own [device isolation baseline](android-worker.md)
+and operator-controlled host prerequisites.

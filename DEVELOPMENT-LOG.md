@@ -48,3 +48,25 @@
   [Android runbook](docs/testing/android-smoke.md) for reproducible commands.
 - Published [draft PR #2](https://github.com/nexvary/Nexvary-mq/pull/2)
   against `feat/stage-1-api-foundation` for Android-only review.
+
+## 2026-12-06 — MQ-004
+
+- Branched from MQ-003 at `44cdbf061c531a9884a33bd50da602dd45075195`. Reviewed
+  the PR diff and stored evidence, checked the MQ-003 screenshot hash and
+  verified successful backend and browser CI for that revision.
+- Bound Android execution to one assigned serial, exact AVD and pinned ADB
+  transport on a dedicated loopback daemon. Added the protocol, Android user
+  and route preflight, approved APK digest and bounded regular-file staging,
+  subprocess group cleanup and exclusive evidence writes.
+- On one Android 9 AVD, the wrong AVD name failed before installation.
+  The valid assignment installed version 1.0.0 of the authorized fixture
+  and passed launch, PNG capture and the event query. Reviewed the
+  [rejection](docs/testing/evidence/mq-004/rejected-avd.json), [run report](docs/testing/evidence/mq-004/report.json)
+  and [screenshot](docs/testing/evidence/mq-004/screen.png) for publication.
+- Local verification passed 14 worker checks, 8 backend tests and 12 Chromium
+  tests. The locked backend environment, production frontend build and npm
+  audit passed.
+- Confirmed the tree has no provider dispatch or usage ledger. Documented
+  the [provider budget design](docs/providers/budget-contract.md), including
+  atomic project/session reservations, retry and fallback, reconciliation and
+  failure without dispatch. Runtime enforcement is pending implementation.

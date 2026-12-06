@@ -4,11 +4,13 @@ MQ-003 is a Linux command-line worker for one authorized APK on one local
 disposable Android Virtual Device (AVD). It verifies that a fresh install
 succeeds and the APK's launcher activity reaches and stays in the foreground
 through capture. The worker runs outside FastAPI and needs Python 3.12 and
-official Android SDK tools. It imports no upstream code and adds no Python
+official Android SDK tools (tested with platform-tools 37.0.3, protocol 41).
+It imports no upstream code and adds no Python
 dependencies. See the [platform boundaries](../../ARCHITECTURE.md).
 
 ## Prepare the emulator and fixture
 
+Apply the [host isolation prerequisites](../security/android-worker.md).
 Use a dedicated worker with no API/provider credentials, host data mounts,
 shared folders, host API access, or personal accounts. Give the emulator and
 its private loopback ADB server disposable state directories and a minimal
@@ -56,22 +58,29 @@ On the verified emulator build 37.3.10.0 an x86 host without usable KVM can
 use software emulation. Add `ANDROID_I_WANT_MY_TCG=yes` to the emulator
 environment and `-accel off` to its arguments. Allow more time for boot. With
 the targeted device booted and unlocked, disable guest Wi-Fi and cellular data
-for the fixture and run the worker from the repository root.
+for the fixture and run the worker from the repository root. For this
+locally built fixture, record the digest from the trusted build output before
+passing the APK to the worker. For an external APK, obtain the expected digest
+from the authorized build record.
 
 ```sh
 "$ADB" -P "$ADB_PORT" -s "$SERIAL" shell getprop sys.boot_completed # expect 1
 "$ADB" -P "$ADB_PORT" -s "$SERIAL" shell svc wifi disable
 "$ADB" -P "$ADB_PORT" -s "$SERIAL" shell svc data disable
 "$ADB" -P "$ADB_PORT" -s "$SERIAL" shell wm dismiss-keyguard
+APK_SHA256=$(sha256sum "$RUN/build/mq-smoke.apk" | cut -d ' ' -f 1)
 python3 workers/android/smoke.py \
   --adb "$ADB" --aapt "$SDK/build-tools/35.0.0/aapt" \
-  --adb-port "$ADB_PORT" --serial "$SERIAL" \
-  --apk "$RUN/build/mq-smoke.apk" --package inc.nexvary.mq.smoke \
+  --adb-port "$ADB_PORT" --serial "$SERIAL" --avd-name mq-smoke \
+  --apk "$RUN/build/mq-smoke.apk" --apk-sha256 "$APK_SHA256" \
+  --package inc.nexvary.mq.smoke \
   --activity inc.nexvary.mq.smoke.MainActivity --evidence "$RUN/evidence"
 ```
 
-The serial, package and full launcher activity are explicit. Use a new evidence
-directory per run. The worker refuses a package that's already installed. For a
+The serial, AVD name, approved APK digest, package and full launcher activity
+are explicit. Use a dedicated non-default ADB port, and keep its one assigned
+device and server stable throughout the run. Use a new evidence directory
+under an operator-owned parent without group or other write permission. The worker refuses a package that's already installed. For a
 repeat, start from a clean disposable AVD with a fresh output directory. After
 collection, stop the foreground emulator with Ctrl+C in its terminal and
 then stop the dedicated ADB server with `"$ADB" -P "$ADB_PORT" kill-server`.
