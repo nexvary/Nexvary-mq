@@ -33,6 +33,7 @@ prerequisites. The [provider budget contract](docs/providers/budget-contract.md)
 defined atomic reservation and reconciliation in MQ-004. See the
 [MQ-004 handover](docs/handover/2026-12-06-mq-004.md).
 
+[Draft PR #4](https://github.com/nexvary/Nexvary-mq/pull/4) targets MQ-004.
 MQ-005 enforces the project and QA session budgets in a durable SQLite ledger
 before the opt-in local provider dispatch path can send. Each retry and
 fallback requires its own reservation and confirmed dispatch intent. Unknown

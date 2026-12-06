@@ -93,3 +93,6 @@
   frontend production build, npm audit and Python compilation. The existing
   Android evidence applies to MQ-004. No emulator was run for this change.
   See the [MQ-005 handover](docs/handover/2026-12-06-mq-005.md).
+- Published [implementation 206ee91](https://github.com/nexvary/Nexvary-mq/commit/206ee91d6d72c2090ca68708cd5de83eadfbe252)
+  and opened [draft PR #4](https://github.com/nexvary/Nexvary-mq/pull/4)
+  against the MQ-004 branch. See the [PR checks](https://github.com/nexvary/Nexvary-mq/pull/4/checks).
