@@ -46,3 +46,5 @@
   12. Locked installs, the frontend production build and the npm audit passed.
   See the [handover](docs/handover/2026-12-06-mq-003.md) and
   [Android runbook](docs/testing/android-smoke.md) for reproducible commands.
+- Published [draft PR #2](https://github.com/nexvary/Nexvary-mq/pull/2)
+  against `feat/stage-1-api-foundation` for Android-only review.

@@ -17,7 +17,7 @@ MQ-003 verified the first Android smoke run on one local Android 9 emulator.
 The isolated CLI installed the Nexvary test APK, verified the launcher activity
 in the foreground, captured a 480 × 800 screenshot and queried scoped crash
 and ANR events. The recorded window contained zero matching events.
-The branch `feat/mq-003-android-smoke` is based on the MQ-002 branch for review.
+[Draft PR #2](https://github.com/nexvary/Nexvary-mq/pull/2) targets the MQ-002 branch.
 
 See the [runbook](docs/testing/android-smoke.md), [device report](docs/testing/evidence/mq-003/report.json),
 [screenshot](docs/testing/evidence/mq-003/screen.png), [development log](DEVELOPMENT-LOG.md)
