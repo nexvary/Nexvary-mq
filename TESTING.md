@@ -1,11 +1,25 @@
 # Testing
 
-Stage 0 checks repository whitespace, required documents and local links. See [testing procedures](docs/testing/procedures.md) and [development log](DEVELOPMENT-LOG.md) for executed checks. Add each feature's acceptance command and environment before closing its task.
-
-The backend checks are:
+From the repository root:
 
 ```sh
 uv sync --locked
 uv run --locked python -m compileall -q backend
 uv run --locked python -m unittest discover -s backend/tests -v
+npm --prefix frontend ci
+npm --prefix frontend run build
+npm --prefix frontend exec -- playwright install chromium
+npm --prefix frontend test
 ```
+
+To use an installed Chromium, set `MQ_CHROMIUM_PATH` to its executable before
+running Playwright. The Playwright suite starts a real FastAPI server on
+loopback with an ephemeral operator token. It exercises same-origin runtime
+and session APIs, localization parity, preferences, four pages and automated
+axe WCAG A/AA checks across the combined language, theme and viewport matrix.
+It also covers loading, failure and retry by interrupting one HTTP request.
+Screenshots are recorded in `frontend/test-results/`.
+
+For dependency checks, run `npm --prefix frontend audit --audit-level=moderate`.
+See [testing procedures](docs/testing/procedures.md) and the [development log](DEVELOPMENT-LOG.md)
+for evidence. Device testing remains under MQ-003.

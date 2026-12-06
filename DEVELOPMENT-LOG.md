@@ -17,3 +17,10 @@
 - Audited the 13 locked runtime distributions with pip-audit and the PyPI advisory service. No known vulnerabilities were reported. Development tooling, infrastructure and application security controls are outside that check.
 - With owner approval, initialized `main` at the Stage 0 commit and verified draft PR #1 targets `main`. The repository settings API rejected the default-branch update with HTTP 403, Resource not accessible by integration. GitHub still lists the original governance branch as default.
 - [Backend CI passed](https://github.com/nexvary/Nexvary-mq/actions/runs/47610789323) at `8b607c1`. Updated the two pinned actions to their verified Node 24 revisions after the runner reported a Node 20 deprecation.
+
+### MQ-002 web and security verification
+
+- Added React and TypeScript Dashboard, Settings, About Developer and About System on the existing API origin. Preferences persist in the browser, and the dashboard renders actual API and configuration status.
+- Added a bounded single-operator session with secure HTTPS cookies, origin checks, expiry, revocation, login throttling and protected runtime metadata. Preserved the upstream audit and left device work under MQ-003.
+- Locked installation, TypeScript checking, production build and all eight backend tests passed. Chromium passed 12 tests, including four pages across eight locale, theme and viewport combinations, with no axe WCAG A/AA findings in the scanned views. Captured 11 screenshots. The dependency scans reported no known vulnerabilities.
+- Fluent headless SVG components use the upstream CSS file and pass the existing Content Security Policy. Vite reports that the package's React Server Component directives are discarded in the client-only bundle.
