@@ -1,9 +1,12 @@
 """Single-send HTTP transport for the loopback-only provider fixture."""
 
 import json
+import os
 import re
+import stat
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -35,13 +38,33 @@ def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return fields
 
 
+def read_fixture_token(path: Path) -> str:
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise ValueError("The fixture token must be a private service-owned file.")
+            token = stream.read(129).removesuffix(b"\n")
+    except OSError:
+        raise ValueError("The fixture token file could not be read.") from None
+    if not re.fullmatch(rb"mq-fixture-[A-Za-z0-9_-]{32,96}", token):
+        raise ValueError("Invalid synthetic fixture token.")
+    return token.decode("ascii")
+
+
 class LoopbackFixtureProvider:
-    def __init__(self, primary_port: str | None, fallback_port: str | None):
+    def __init__(
+        self, primary_port: str | None, fallback_port: str | None, *, token_file: Path | None = None,
+    ):
         primary = fixture_port(primary_port)
         fallback = fixture_port(fallback_port)
         if primary == fallback:
             raise ValueError("The primary and fallback fixtures require distinct ports.")
         self.ports = {PRIMARY.name: primary, SECONDARY.name: fallback}
+        self.headers = {"Content-Type": "application/json"}
+        if token_file is not None:
+            self.headers["Authorization"] = f"Bearer {read_fixture_token(token_file)}"
 
     def send(self, attempt: Attempt, scenario: Scenario) -> LocalResult:
         attempt_id = "/".join(map(str, attempt.key))
@@ -51,7 +74,7 @@ class LoopbackFixtureProvider:
         connection = HTTPConnection("127.0.0.1", self.ports[attempt.route], timeout=IO_TIMEOUT_SECONDS)
         try:
             with closing(connection):
-                connection.request("POST", "/dispatch", body, {"Content-Type": "application/json"})
+                connection.request("POST", "/dispatch", body, self.headers)
                 with connection.getresponse() as response:
                     length = response.length
                     if (

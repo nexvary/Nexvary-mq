@@ -155,9 +155,14 @@ def app_from_environment() -> FastAPI:
 
     primary_port = os.getenv("NEXVARY_LOCAL_PROVIDER_HTTP_PORT")
     fallback_port = os.getenv("NEXVARY_LOCAL_PROVIDER_FALLBACK_HTTP_PORT")
+    token_file = os.getenv("NEXVARY_LOCAL_PROVIDER_FIXTURE_TOKEN_FILE")
     provider = (
-        LoopbackFixtureProvider(primary_port, fallback_port)
-        if primary_port is not None or fallback_port is not None else LocalProvider()
+        LoopbackFixtureProvider(
+            primary_port, fallback_port,
+            token_file=Path(token_file) if token_file is not None else None,
+        )
+        if any(value is not None for value in (primary_port, fallback_port, token_file))
+        else LocalProvider()
     )
     gateway = LocalGateway(Ledger(Path(local_path)), provider)
     return create_app(config, local_gateway=gateway)

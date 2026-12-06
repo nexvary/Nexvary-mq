@@ -26,3 +26,5 @@ jobs:
         run: uv run --locked python -m unittest discover -s backend/tests -v
       - name: Check Android worker without an emulator
         run: python -m unittest discover -s workers/android/tests -v
+      - name: Rehearse offline gateway deployment and restore
+        run: sh backend/tests/run_deployment_rehearsal.sh
