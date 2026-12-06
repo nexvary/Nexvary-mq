@@ -80,7 +80,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
         pass
 
 
-class GatewayHTTPTests(TestCase):
+class GatewayHTTPHarness:
     def setUp(self):
         self.directory = Path(self.enterContext(TemporaryDirectory()))
         self.path = self.directory / "budget.sqlite3"
@@ -94,6 +94,7 @@ class GatewayHTTPTests(TestCase):
             "NEXVARY_LOCAL_PROVIDER_HTTP_PORT": str(self.primary.server_port),
             "NEXVARY_LOCAL_PROVIDER_FALLBACK_HTTP_PORT": str(self.fallback.server_port),
         }
+        self.env.pop("NEXVARY_GATEWAY_IDENTITY_DIGESTS", None)
 
     def fixture(self):
         server = self.enterContext(FixtureServer(self.path))
@@ -178,6 +179,8 @@ class GatewayHTTPTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"attempt": ordinal, "state": state, "actual_cents": actual})
 
+
+class GatewayHTTPTests(GatewayHTTPHarness, TestCase):
     def test_committed_hold_precedes_send_and_settles_once(self):
         self.initialize()
         proxy = f"http://127.0.0.1:{self.fallback.server_port}"

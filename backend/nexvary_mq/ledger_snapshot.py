@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import monotonic
 
-from .budget import SCHEMA_VERSION
+from .budget import SUPPORTED_SCHEMAS
 
 COPY_TIMEOUT = 10
 
@@ -34,7 +34,7 @@ def copy_ledger(source: Path, destination: Path) -> None:
             closing(sqlite3.connect(temporary.name)) as copy,
         ):
             original.backup(copy, pages=128, progress=check_time, sleep=0.05)
-            if copy.execute("PRAGMA user_version").fetchone() != (SCHEMA_VERSION,):
+            if copy.execute("PRAGMA user_version").fetchone()[0] not in SUPPORTED_SCHEMAS:
                 raise ValueError("Unsupported ledger schema version.")
             if copy.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise ValueError("Ledger integrity check failed.")

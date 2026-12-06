@@ -1,22 +1,27 @@
 """NEXVARY MQ control-plane API."""
 
+import logging
 import os
 from importlib.metadata import version
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Path as PathParameter, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .budget import BudgetError, Ledger, State
+from .budget import IDENTIFIER_PATTERN, BudgetError, GatewayAccess, Ledger, Scope, State
 from .http_fixture_provider import LoopbackFixtureProvider
 from .local_provider import LocalGateway, LocalProvider, Scenario
 from .security import SecurityConfig, Sessions
+
+LOGGER = logging.getLogger(__name__)
+ScopedIdentifier = Annotated[str, PathParameter(pattern=IDENTIFIER_PATTERN)]
+SCOPED_GATEWAY = "/api/projects/{project_id}/qa-sessions/{session_id}/local-provider"
 
 VERSION = version("nexvary-mq")
 WEB_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -51,6 +56,23 @@ class LocalDispatchResponse(BaseModel):
     attempt: int
     state: State
     actual_cents: int | None
+
+
+def gateway_error(error: BudgetError, access: GatewayAccess | None = None) -> HTTPException:
+    if access is not None:
+        LOGGER.warning(
+            "gateway_request_denied principal=%s project=%s session=%s reason=%s",
+            access.principal, access.scope.project_id, access.scope.session_id, error.reason,
+        )
+    status = {
+        "budget_exceeded": 429,
+        "budget_suspended": 423,
+        "scope_invalid": 403,
+        "access_denied": 403,
+        "attempt_conflict": 409,
+        "receipt_not_found": 404,
+    }.get(error.reason, 503)
+    return HTTPException(status, {"reason": error.reason, "limit_scope": error.limit_scope})
 
 
 def create_app(
@@ -112,7 +134,37 @@ def create_app(
     async def operator_runtime() -> OperatorRuntimeResponse:
         return OperatorRuntimeResponse()
 
-    if local_gateway is not None and config.local_http:
+    if local_gateway is not None and config.local_http and config.gateway_digests:
+        def scoped_access(
+            project_id: ScopedIdentifier,
+            session_id: ScopedIdentifier,
+            principal: Annotated[str, Depends(sessions.require_gateway_identity)],
+        ) -> GatewayAccess:
+            return GatewayAccess(principal, Scope(project_id, session_id))
+
+        @app.post(SCOPED_GATEWAY + "/dispatch", dependencies=[Depends(sessions.require_origin)])
+        def scoped_dispatch(
+            body: LocalDispatchRequest, access: Annotated[GatewayAccess, Depends(scoped_access)],
+        ) -> LocalDispatchResponse:
+            try:
+                result = local_gateway.dispatch(body.request_id, body.scenario, access=access)
+            except BudgetError as exc:
+                raise gateway_error(exc, access) from exc
+            return LocalDispatchResponse(
+                attempt=result.ordinal, state=result.receipt.state, actual_cents=result.receipt.actual,
+            )
+
+        @app.get(SCOPED_GATEWAY + "/receipts/{request_id}")
+        def scoped_receipt(
+            request_id: UUID, access: Annotated[GatewayAccess, Depends(scoped_access)],
+        ) -> LocalDispatchResponse:
+            try:
+                receipt = local_gateway.ledger.receipt(access, str(request_id))
+            except BudgetError as exc:
+                raise gateway_error(exc, access) from exc
+            return LocalDispatchResponse(attempt=1, state=receipt.state, actual_cents=receipt.actual)
+
+    elif local_gateway is not None and config.local_http:
         @app.post(
             "/api/operator/local-provider/dispatch",
             dependencies=[Depends(sessions.require_operator), Depends(sessions.require_origin)],
@@ -121,15 +173,7 @@ def create_app(
             try:
                 result = local_gateway.dispatch(body.request_id, body.scenario)
             except BudgetError as exc:
-                status = {
-                    "budget_exceeded": 429,
-                    "budget_suspended": 423,
-                    "scope_invalid": 403,
-                    "attempt_conflict": 409,
-                }.get(exc.reason, 503)
-                raise HTTPException(
-                    status, {"reason": exc.reason, "limit_scope": exc.limit_scope},
-                ) from exc
+                raise gateway_error(exc) from exc
             return LocalDispatchResponse(
                 attempt=result.ordinal, state=result.receipt.state, actual_cents=result.receipt.actual,
             )
