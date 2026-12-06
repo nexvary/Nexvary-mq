@@ -24,3 +24,5 @@ jobs:
         run: uv run --locked python -m compileall -q backend
       - name: Test the backend
         run: uv run --locked python -m unittest discover -s backend/tests -v
+      - name: Check Android worker without an emulator
+        run: python -m unittest discover -s workers/android/tests -v

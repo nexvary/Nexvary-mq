@@ -22,4 +22,5 @@ Screenshots are recorded in `frontend/test-results/`.
 
 For dependency checks, run `npm --prefix frontend audit --audit-level=moderate`.
 See [testing procedures](docs/testing/procedures.md) and the [development log](DEVELOPMENT-LOG.md)
-for evidence. Device testing remains under MQ-003.
+for evidence. See [Android smoke testing](docs/testing/android-smoke.md) for
+MQ-003 worker checks and the single-emulator acceptance procedure.
