@@ -73,12 +73,8 @@ python3 workers/android/smoke.py \
 The serial, package and full launcher activity are explicit. Use a new evidence
 directory per run. The worker refuses a package that's already installed. For a
 repeat, start from a clean disposable AVD with a fresh output directory. After
-collection, shut down the device and its dedicated ADB server.
-
-```sh
-"$ADB" -P "$ADB_PORT" -s "$SERIAL" emu kill
-"$ADB" -P "$ADB_PORT" kill-server
-```
+collection, stop the foreground emulator with Ctrl+C in its terminal and
+then stop the dedicated ADB server with `"$ADB" -P "$ADB_PORT" kill-server`.
 
 ## Results and sharing
 
