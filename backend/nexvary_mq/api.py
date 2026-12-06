@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .budget import BudgetError, Ledger, State
+from .http_fixture_provider import LoopbackFixtureProvider
 from .local_provider import LocalGateway, LocalProvider, Scenario
 from .security import SecurityConfig, Sessions
 
@@ -149,7 +150,16 @@ def create_app(
 def app_from_environment() -> FastAPI:
     config = SecurityConfig.from_environment()
     local_path = os.getenv("NEXVARY_LOCAL_PROVIDER_LEDGER")
-    gateway = LocalGateway(Ledger(Path(local_path)), LocalProvider()) if local_path else None
+    if not config.local_http or not local_path:
+        return create_app(config)
+
+    primary_port = os.getenv("NEXVARY_LOCAL_PROVIDER_HTTP_PORT")
+    fallback_port = os.getenv("NEXVARY_LOCAL_PROVIDER_FALLBACK_HTTP_PORT")
+    provider = (
+        LoopbackFixtureProvider(primary_port, fallback_port)
+        if primary_port is not None or fallback_port is not None else LocalProvider()
+    )
+    gateway = LocalGateway(Ledger(Path(local_path)), provider)
     return create_app(config, local_gateway=gateway)
 
 

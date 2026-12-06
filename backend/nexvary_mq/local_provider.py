@@ -3,7 +3,7 @@
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import UUID
 
 from .budget import Attempt, BudgetError, Ledger, Receipt, Scope, Usage, audit
@@ -29,6 +29,10 @@ class LocalResult:
     retryable: bool = False
 
 
+class FixtureProvider(Protocol):
+    def send(self, attempt: Attempt, scenario: Scenario) -> LocalResult: ...
+
+
 class LocalProvider:
     """Deterministic usage reports. Performs no I/O and holds no credentials."""
 
@@ -50,7 +54,7 @@ class DispatchReceipt:
 
 
 class LocalGateway:
-    def __init__(self, ledger: Ledger, provider: LocalProvider):
+    def __init__(self, ledger: Ledger, provider: FixtureProvider):
         self.ledger = ledger
         self.provider = provider
 
