@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity",
+    "sha256": "b687abd5484306cfdb2b3782fd581e99106011f53dd79938517be29054a2bd82",
+    "version_code": 1,
+    "version_name": "1.0.0"
+  },
+  "device": {
+    "type": "android_emulator",
+    "serial": "emulator-5554",
+    "model": "Android SDK built for x86",
+    "android_release": "9",
+    "api_level": "28",
+    "abi": "x86"
+  },
+  "commands": [
+    {
+      "step": "inspect_apk",
+      "argv": [
+        "aapt",
+        "dump",
+        "badging",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_state",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "get-state"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "boot_state",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "emulator_check",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "ro.product.model"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "ro.build.version.release"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "existing_app",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "cmd",
+        "package",
+        "list",
+        "packages",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "install",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "install",
+        "--no-streaming",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "installed_path",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "pm",
+        "path",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch_timestamp",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "date",
+        "+%s.%N"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "start",
+        "-W",
+        "-S",
+        "-n",
+        "inc.nexvary.mq.smoke/inc.nexvary.mq.smoke.MainActivity"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground_after_capture",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-P",
+        "5038",
+        "-s",
+        "emulator-5554",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    }
+  ],
+  "install": "passed",
+  "launch": "passed",
+  "crash_events": {
+    "status": "collected",
+    "events": []
+  },
+  "screenshot": {
+    "path": "screen.png",
+    "size_px": [
+      480,
+      800
+    ],
+    "sha256": "f92d202277acace2a47ec726a30f40d4ccb42fdae2fbcfee8ec73217a342f36f"
+  }
+}

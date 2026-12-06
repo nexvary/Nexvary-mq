@@ -24,3 +24,27 @@
 - Added a bounded single-operator session with secure HTTPS cookies, origin checks, expiry, revocation, login throttling and protected runtime metadata. Preserved the upstream audit and left device work under MQ-003.
 - Locked installation, TypeScript checking, production build and all eight backend tests passed. Chromium passed 12 tests, including four pages across eight locale, theme and viewport combinations, with no axe WCAG A/AA findings in the scanned views. Captured 11 screenshots. The dependency scans reported no known vulnerabilities.
 - Fluent headless SVG components use the upstream CSS file and pass the existing Content Security Policy. Vite reports that the package's React Server Component directives are discarded in the client-only bundle.
+
+## 2026-12-06 — MQ-003
+
+- Claimed MQ-003 on `feat/mq-003-android-smoke` from
+  `271e3e6433bb29c1037d74c75364ce71f205e449` on the MQ-002 branch.
+- Added a standalone Android worker and Nexvary-owned fixture. SDK subprocesses
+  use an allowlisted environment, a dedicated ADB server port and an explicit
+  local emulator serial. The worker bounds execution and output, checks the
+  exact foreground activity around capture, and retains scoped crash/ANR
+  event types without raw log contents. Used the official SDK with no upstream
+  component imports.
+- The host lacks KVM. Android Emulator 37.3.10.0 booted one clean Android 9
+  (API 28, x86) AVD with TCG. The signed fixture `inc.nexvary.mq.smoke`
+  version 1.0.0 installed and launched. Foreground checks and real PNG capture
+  passed. The event query found no matching crash or ANR in the observed
+  launch window. A repeat install on the same AVD passed after fixture removal.
+  Reviewed the [device report](docs/testing/evidence/mq-003/report.json)
+  and [screenshot](docs/testing/evidence/mq-003/screen.png) before publication.
+- The worker suite passed 9 checks, the backend passed 8 and Chromium passed
+  12. Locked installs, the frontend production build and the npm audit passed.
+  See the [handover](docs/handover/2026-12-06-mq-003.md) and
+  [Android runbook](docs/testing/android-smoke.md) for reproducible commands.
+- Published [draft PR #2](https://github.com/nexvary/Nexvary-mq/pull/2)
+  against `feat/stage-1-api-foundation` for Android-only review.

@@ -11,8 +11,15 @@ MQ-002 delivers the same-origin React and FastAPI foundation on
 [Draft PR #1](https://github.com/nexvary/Nexvary-mq/pull/1). Dashboard, Settings,
 About Developer and About System support Arabic/English and light/dark/system
 themes. The API exposes live runtime metadata and a token-gated operator
-session. Device metrics and test results await real device execution.
+session. Dashboard device metrics and test result views await worker integration.
 
-See [testing](TESTING.md), [development log](DEVELOPMENT-LOG.md) and the
-[handover](docs/handover/2026-12-06-stage-1.md). MQ-003 owns Android validation.
-Production deployment and shared account/project controls remain planned.
+MQ-003 verified the first Android smoke run on one local Android 9 emulator.
+The isolated CLI installed the Nexvary test APK, verified the launcher activity
+in the foreground, captured a 480 × 800 screenshot and queried scoped crash
+and ANR events. The recorded window contained zero matching events.
+[Draft PR #2](https://github.com/nexvary/Nexvary-mq/pull/2) targets the MQ-002 branch.
+
+See the [runbook](docs/testing/android-smoke.md), [device report](docs/testing/evidence/mq-003/report.json),
+[screenshot](docs/testing/evidence/mq-003/screen.png), [development log](DEVELOPMENT-LOG.md)
+and [MQ-003 handover](docs/handover/2026-12-06-mq-003.md). Production deployment
+and shared account/project controls remain planned.

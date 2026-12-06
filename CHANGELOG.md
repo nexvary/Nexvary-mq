@@ -7,3 +7,4 @@
 - Added Dashboard, Settings, About System and About Developer with persistent English/Arabic and system/light/dark preferences.
 - Added same-origin runtime checks and restricted operator sessions.
 - Added Chromium coverage, automated accessibility checks, browser evidence and locked frontend CI.
+- Added an operator-run Android install and launch smoke test with screenshot and scoped crash evidence.
