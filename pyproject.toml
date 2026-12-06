@@ -1,0 +1,16 @@
+[project]
+name = "nexvary-mq"
+version = "0.1.0a0"
+description = "NEXVARY Mobile Quality control plane"
+requires-python = ">=3.12"
+dependencies = ["fastapi==0.141.0", "uvicorn==0.52.0"]
+
+[dependency-groups]
+dev = ["httpx==0.28.1"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["backend"]

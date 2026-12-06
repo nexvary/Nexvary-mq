@@ -3,3 +3,7 @@
 ## Unreleased
 
 - Established engineering governance, shared task tracking, release gates and source assessment for the 0.1.0-alpha target.
+- Added an initial FastAPI service with a liveness route and generated OpenAPI.
+- Added Dashboard, Settings, About System and About Developer with persistent English/Arabic and system/light/dark preferences.
+- Added same-origin runtime checks and restricted operator sessions.
+- Added Chromium coverage, automated accessibility checks, browser evidence and locked frontend CI.

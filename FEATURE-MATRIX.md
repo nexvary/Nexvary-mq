@@ -1,11 +1,15 @@
 # Feature matrix
 
-| Capability | State | Required evidence |
+| Capability | State | Evidence or acceptance gate |
 | --- | --- | --- |
-| Stage 0 governance and audit | Under review | Documentation check and offline reference baseline |
+| Stage 0 governance and upstream audit | Verified | Documentation check and offline reference baseline |
+| API liveness and OpenAPI contract | Verified | Python integration tests and real HTTP browser checks |
+| Responsive dashboard, settings and About pages | Implemented in MQ-002 | Real Chromium desktop and mobile tests |
+| Arabic RTL, English LTR and persistent light/dark/system themes | Implemented in MQ-002 | Locale parity, browser preference and accessibility checks |
+| Single-operator access baseline | Implemented in MQ-002 | Validated configuration, origin checks, throttling, expiry and revocation tests |
 | APK/AAB, device allocation and Android smoke, functional, installation, upgrade and crash tests | Planned | Actual emulator and authorized app run |
-| Dashboard, reports, live monitoring and Arabic/English UI | Planned | Real runtime data and bilingual browser coverage |
+| Device metrics, live monitoring and reports | Planned | Real runner data and accepted evidence |
 | Model routing, accounting, inference and replay | Planned | Provider contracts, accounting and real replay |
-| Visual, UI, localization, accessibility, performance, stability and regression | Planned | Real fixtures and artifacts |
-| iOS, web and compatibility | Planned | Real simulator and browser sessions |
-| Permissions, defensive controls, network failure and API integration | Planned | Authorized fixtures and scoped acceptance tests |
+| Visual, localization, accessibility, performance, stability and regression testing for target apps | Planned | Real fixtures and artifacts |
+| iOS, web and compatibility testing for target apps | Planned | Real simulator and browser sessions |
+| Permissions, defensive controls, network failure and API integration testing for target apps | Planned | Authorized fixtures and scoped acceptance tests |

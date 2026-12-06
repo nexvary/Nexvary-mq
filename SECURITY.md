@@ -2,4 +2,6 @@
 
 Disclose vulnerabilities privately to dev@nexvary.com. Include the affected revision and sanitized evidence. Keep credentials and sensitive app data out of public GitHub issues.
 
-Stage 0 defines the trust model in [Security model](docs/security/model.md). The service has no deployed attack surface in this baseline.
+Stage 1 exposes read-only metadata and a token-gated single-operator session.
+See the [security model](docs/security/model.md) for session handling, request
+boundaries and remaining controls for shared deployments.
