@@ -1,6 +1,6 @@
 # Current status
 
-Last updated 2026-12-06. Target version 0.1.0-alpha.
+Last updated 2026-12-07. Target version 0.1.0-alpha.
 
 Stage 0 governance is in the owner-approved initial commit on `main`. GitHub
 still defaults to `docs/stage-0-governance`. Updating the setting returned
@@ -61,3 +61,12 @@ project/session grants, secret and egress policy, trusted metering and
 deployed-storage recovery remain first-provider gates. See the
 [deployment runbook](docs/deployment/runbook.md) and
 [MQ-007 handover](docs/handover/2026-12-06-mq-007.md).
+
+[Draft PR #7](https://github.com/nexvary/Nexvary-mq/pull/7) targets MQ-007.
+MQ-008 adds durable project membership and QA session grants to the
+loopback gateway. Scoped dispatch and first-attempt receipt access check
+both grants before reading or changing budget state. A revocation
+that commits before admission prevents a hold and send, while previously
+committed intents remain accountable. The legacy fixture can still use
+schema 1. See the [deployment runbook](docs/deployment/runbook.md#scoped-loopback-gateway)
+and [MQ-008 handover](docs/handover/2026-12-07-mq-008.md).

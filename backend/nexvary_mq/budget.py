@@ -1,6 +1,7 @@
 """Durable cost accounting for the provider dispatch gateway."""
 
 import logging
+import re
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
@@ -10,7 +11,10 @@ from time import time
 from typing import Literal
 
 LOGGER = logging.getLogger(__name__)
-SCHEMA_VERSION = 1
+LEGACY_SCHEMA = 1
+SCOPED_SCHEMA = 2
+SUPPORTED_SCHEMAS = (LEGACY_SCHEMA, SCOPED_SCHEMA)
+IDENTIFIER_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,63}$"
 MAX_AMOUNT = 10**12
 SECONDS_PER_DAY = 86_400
 CURRENCY = "USD"
@@ -53,9 +57,38 @@ SCHEMA = (
     ) STRICT""",
 )
 
+ACCESS_SCHEMA = (
+    """CREATE TABLE project_memberships (
+        project_id TEXT NOT NULL REFERENCES projects(id), principal TEXT NOT NULL,
+        PRIMARY KEY (project_id, principal)
+    ) STRICT""",
+    """CREATE TABLE session_grants (
+        project_id TEXT NOT NULL, session_id TEXT NOT NULL, principal TEXT NOT NULL,
+        PRIMARY KEY (project_id, session_id, principal),
+        FOREIGN KEY (project_id, principal) REFERENCES project_memberships(project_id, principal)
+            ON DELETE CASCADE,
+        FOREIGN KEY (project_id, session_id) REFERENCES qa_sessions(project_id, id)
+    ) STRICT""",
+    """CREATE TABLE access_audit (
+        id INTEGER PRIMARY KEY, action TEXT NOT NULL, principal TEXT NOT NULL,
+        project_id TEXT NOT NULL, session_id TEXT, admin_uid INTEGER NOT NULL,
+        recorded_at INTEGER NOT NULL
+    ) STRICT""",
+)
+
+AccessAction = Literal["grant-project", "revoke-project", "grant-session", "revoke-session"]
+ACCESS_CHANGES: dict[AccessAction, str] = {
+    "grant-project": "INSERT INTO project_memberships(project_id, principal) VALUES (?, ?) "
+                     "ON CONFLICT DO NOTHING",
+    "revoke-project": "DELETE FROM project_memberships WHERE project_id = ? AND principal = ?",
+    "grant-session": "INSERT INTO session_grants(project_id, session_id, principal) VALUES (?, ?, ?) "
+                     "ON CONFLICT DO NOTHING",
+    "revoke-session": "DELETE FROM session_grants WHERE project_id = ? AND session_id = ? AND principal = ?",
+}
+
 Reason = Literal[
     "budget_exceeded", "budget_unverifiable", "budget_suspended",
-    "scope_invalid", "attempt_conflict", "usage_conflict",
+    "scope_invalid", "attempt_conflict", "usage_conflict", "access_denied", "receipt_not_found",
 ]
 State = Literal["reserved", "pending_usage", "settled"]
 BudgetScope = Literal["project", "session"]
@@ -72,6 +105,12 @@ class BudgetError(Exception):
 class Scope:
     project_id: str
     session_id: str
+
+
+@dataclass(frozen=True)
+class GatewayAccess:
+    principal: str
+    scope: Scope
 
 
 @dataclass(frozen=True)
@@ -118,10 +157,10 @@ class Ledger:
         self.clock = clock
 
     @contextmanager
-    def _transaction(self, *, initialize: bool = False) -> Iterator[sqlite3.Connection]:
+    def _transaction(self, versions: tuple[int, ...] = SUPPORTED_SCHEMAS) -> Iterator[sqlite3.Connection]:
         # Every operation opens an independent connection. A RESERVED write lock
         # serializes the read/check/write cycle across processes on this host.
-        mode = "rwc" if initialize else "rw"
+        mode = "rwc" if versions == (0,) else "rw"
         try:
             with closing(sqlite3.connect(f"{self.uri}?mode={mode}", uri=True,
                                          timeout=1.0, isolation_level=None)) as db:
@@ -131,7 +170,7 @@ class Ledger:
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version != (0 if initialize else SCHEMA_VERSION):
+                    if version not in versions:
                         raise BudgetError("budget_unverifiable")
                     yield db
                     db.execute("COMMIT")
@@ -144,7 +183,7 @@ class Ledger:
     def initialize(self, scope: Scope, *, daily_limit: int, lifetime_limit: int) -> None:
         if not valid_amount(daily_limit) or not valid_amount(lifetime_limit):
             raise ValueError(f"Limits must be integer cents between 0 and {MAX_AMOUNT}")
-        with self._transaction(initialize=True) as db:
+        with self._transaction((0,)) as db:
             for statement in SCHEMA:
                 db.execute(statement)
             db.execute("INSERT INTO projects(id, currency, daily_limit) VALUES (?, ?, ?)",
@@ -153,7 +192,90 @@ class Ledger:
                 "INSERT INTO qa_sessions(project_id, id, lifetime_limit) VALUES (?, ?, ?)",
                 (scope.project_id, scope.session_id, lifetime_limit),
             )
-            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            db.execute(f"PRAGMA user_version = {LEGACY_SCHEMA}")
+
+    def upgrade_access(self) -> None:
+        with self._transaction() as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] == LEGACY_SCHEMA:
+                for statement in ACCESS_SCHEMA:
+                    db.execute(statement)
+                db.execute(f"PRAGMA user_version = {SCOPED_SCHEMA}")
+
+    def add_scope(self, scope: Scope, *, daily_limit: int, lifetime_limit: int) -> None:
+        if not all(re.fullmatch(IDENTIFIER_PATTERN, name) for name in (scope.project_id, scope.session_id)):
+            raise ValueError("Invalid scope identifier.")
+        if not valid_amount(daily_limit) or not valid_amount(lifetime_limit):
+            raise ValueError("Invalid budget limit.")
+        with self._transaction((SCOPED_SCHEMA,)) as db:
+            db.execute(
+                "INSERT INTO projects(id, currency, daily_limit) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                (scope.project_id, CURRENCY, daily_limit),
+            )
+            existing = db.execute(
+                "SELECT currency, daily_limit FROM projects WHERE id = ?", (scope.project_id,),
+            ).fetchone()
+            if tuple(existing) != (CURRENCY, daily_limit):
+                raise ValueError("The project already has a different budget.")
+            db.execute(
+                "INSERT INTO qa_sessions(project_id, id, lifetime_limit) VALUES (?, ?, ?)",
+                (scope.project_id, scope.session_id, lifetime_limit),
+            )
+
+    def change_access(
+        self, action: AccessAction, principal: str, project_id: str,
+        session_id: str | None = None, *, admin_uid: int,
+    ) -> None:
+        identifiers = [principal, project_id]
+        if session_id is not None:
+            identifiers.append(session_id)
+        if not all(re.fullmatch(IDENTIFIER_PATTERN, name) for name in identifiers):
+            raise ValueError("Invalid access identifier.")
+        if action.endswith("-session") != (session_id is not None):
+            raise ValueError("Only session actions require a session identifier.")
+        params = (project_id, principal) if session_id is None else (project_id, session_id, principal)
+        with self._transaction((SCOPED_SCHEMA,)) as db:
+            db.execute(ACCESS_CHANGES[action], params)
+            db.execute(
+                """INSERT INTO access_audit(action, principal, project_id, session_id, admin_uid, recorded_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (action, principal, project_id, session_id, admin_uid, int(self.clock())),
+            )
+
+    @staticmethod
+    def _require_access(db: sqlite3.Connection, access: GatewayAccess) -> None:
+        granted = db.execute(
+            """SELECT 1 FROM session_grants AS grant_row
+               JOIN project_memberships AS member USING (project_id, principal)
+               JOIN qa_sessions AS session ON session.project_id = grant_row.project_id
+                                          AND session.id = grant_row.session_id
+               WHERE grant_row.project_id = ? AND grant_row.session_id = ? AND grant_row.principal = ?""",
+            (access.scope.project_id, access.scope.session_id, access.principal),
+        ).fetchone()
+        if granted is None:
+            raise BudgetError("access_denied")
+
+    def admit(self, attempt: Attempt, access: GatewayAccess) -> tuple[bool, Receipt]:
+        """Order authorization, reservation and intent atomically with revocation."""
+        if access.scope != attempt.scope:
+            raise BudgetError("access_denied")
+        with self._transaction((SCOPED_SCHEMA,)) as db:
+            self._require_access(db, access)
+            receipt = self._reserve(db, attempt)
+            if receipt.state != "reserved":
+                return False, receipt
+            return self._claim(db, attempt)
+
+    def receipt(self, access: GatewayAccess, request_id: str) -> Receipt:
+        with self._transaction((SCOPED_SCHEMA,)) as db:
+            self._require_access(db, access)
+            row = db.execute(
+                """SELECT * FROM attempts
+                   WHERE project_id = ? AND session_id = ? AND request_id = ? AND ordinal = 1""",
+                (access.scope.project_id, access.scope.session_id, request_id),
+            ).fetchone()
+            if row is None:
+                raise BudgetError("receipt_not_found")
+            return self._receipt(row)
 
     @staticmethod
     def _find(db: sqlite3.Connection, attempt: Attempt) -> sqlite3.Row | None:
@@ -209,40 +331,46 @@ class Ledger:
             raise BudgetError("budget_exceeded", "session")
 
     def reserve(self, attempt: Attempt) -> Receipt:
+        with self._transaction((LEGACY_SCHEMA,)) as db:
+            return self._reserve(db, attempt)
+
+    def _reserve(self, db: sqlite3.Connection, attempt: Attempt) -> Receipt:
         if not valid_amount(attempt.ceiling):
             raise BudgetError("budget_unverifiable")
-        with self._transaction() as db:
-            existing = self._find(db, attempt)
-            if existing is not None:
-                return self._receipt(existing)
-            now = int(self.clock())
-            day = now // SECONDS_PER_DAY
-            self._check_balances(db, attempt, day, attempt.ceiling)
-            db.execute(
-                """INSERT INTO attempts (
-                       project_id, session_id, request_id, ordinal, payload_id, route, tariff,
-                       ceiling, currency, project_day, reserved_at
-                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (*attempt.key, *attempt.identity, day, now),
-            )
+        existing = self._find(db, attempt)
+        if existing is not None:
+            return self._receipt(existing)
+        now = int(self.clock())
+        day = now // SECONDS_PER_DAY
+        self._check_balances(db, attempt, day, attempt.ceiling)
+        db.execute(
+            """INSERT INTO attempts (
+                   project_id, session_id, request_id, ordinal, payload_id, route, tariff,
+                   ceiling, currency, project_day, reserved_at
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (*attempt.key, *attempt.identity, day, now),
+        )
         return Receipt("reserved")
 
     def claim(self, attempt: Attempt) -> tuple[bool, Receipt]:
         """Return dispatch permission only to the transaction that records intent."""
-        with self._transaction() as db:
-            row = self._find(db, attempt)
-            if row is None:
-                raise BudgetError("budget_unverifiable")
-            receipt = self._receipt(row)
-            if receipt.state != "reserved":
-                return False, receipt
-            now = int(self.clock())
-            self._check_balances(db, attempt, now // SECONDS_PER_DAY, 0)
-            db.execute(
-                """UPDATE attempts SET dispatched_at = ?
-                   WHERE project_id = ? AND session_id = ? AND request_id = ? AND ordinal = ?""",
-                (now, *attempt.key),
-            )
+        with self._transaction((LEGACY_SCHEMA,)) as db:
+            return self._claim(db, attempt)
+
+    def _claim(self, db: sqlite3.Connection, attempt: Attempt) -> tuple[bool, Receipt]:
+        row = self._find(db, attempt)
+        if row is None:
+            raise BudgetError("budget_unverifiable")
+        receipt = self._receipt(row)
+        if receipt.state != "reserved":
+            return False, receipt
+        now = int(self.clock())
+        self._check_balances(db, attempt, now // SECONDS_PER_DAY, 0)
+        db.execute(
+            """UPDATE attempts SET dispatched_at = ?
+               WHERE project_id = ? AND session_id = ? AND request_id = ? AND ordinal = ?""",
+            (now, *attempt.key),
+        )
         return True, Receipt("pending_usage")
 
     def settle(self, attempt: Attempt, usage: Usage) -> Receipt:

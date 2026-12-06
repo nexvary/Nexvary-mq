@@ -47,8 +47,9 @@ with `--network none`, a read-only root filesystem, a private temporary
 working area and distinct gateway and worker UIDs. The isolated profile
 uses Uvicorn, a SQLite ledger and HTTP fixtures on IPv4 loopback. It publishes
 no ports. The restore container mounts the snapshot volume read-only and
-creates a fresh working ledger. The runner removes the temporary volume
-on exit and prints only redacted assertions and balances.
+creates a fresh working ledger. A third container runs the scoped gateway
+authorization suite with external networking disabled. The runner removes
+the temporary volume on exit and prints redacted results.
 
 ```sh
 sh backend/tests/run_deployment_rehearsal.sh
@@ -109,7 +110,7 @@ fixture configuration while preserving all ledger and reconciliation data.
 
 | Gate | MQ-007 evidence | Required in the intended deployment |
 | --- | --- | --- |
-| Project and QA session authorization | A single operator can send only in the server-owned test scope. Attempts to supply a different project or session produce zero provider requests. | Enforce user membership, persisted QA session grants and revocation. Demonstrate authorized access and cross-project and cross-session denial through the deployed API. |
+| Project and QA session authorization | MQ-007 verified the single-scope boundary. MQ-008 verified durable memberships, QA session grants, revocation and zero provider requests on denied scoped requests. | Exercise the actual deployed identity lifecycle, project and session grants, revocation, restore and cross-scope denial against the intended service and storage. |
 | Credential and egress isolation | Separate Linux UIDs, an owner-only synthetic credential file, zero secret matches in captured logs and evidence, fixed loopback destinations, a blocked redirect and a no-route container network. | Verify dedicated identities, secret references and rotation, worker and tested-app isolation, log redaction, outbound allowlisting, TLS peer verification, total deadlines, no hidden retries and adapter idempotency. |
 | Tariff and usage reconciliation | Versioned synthetic tariff, duplicate event, tariff mismatch, a late correction and an unknown charge retained until evidence arrived. | Verify a trusted tariff and all billable categories, correlate authoritative usage and billing records, and exercise correction and unresolved hold or overrun review. |
 | Storage and disaster recovery | A committed WAL checkpoint restored in a separate container. Both scope limits, settlement, held amount, replay protection and event history were verified. | Test backup retention and access, consistency with the deployment billing audit trail, restore, recovery time and data-loss objectives, interruption and concurrency against the intended storage. |
@@ -117,3 +118,77 @@ fixture configuration while preserving all ledger and reconciliation data.
 
 The [MQ-007 handover](../handover/2026-12-06-mq-007.md) records the actual
 environment, commands and redacted results.
+
+## Scoped loopback gateway
+
+Keep the provider route on loopback with external egress disabled. Use a
+single API worker, a private local SQLite directory and the MQ-006 fixture
+listener configuration. An operator or a signed-in gateway identity never
+receives administrative database access over HTTP.
+
+### Initialize and administer access
+
+Initialize a fresh ledger with the
+[fixture setup](../providers/budget-contract.md#local-setup-and-rollback)
+under `umask 077`. To upgrade an existing ledger, stop the gateway and take
+a consistent snapshot first. Ensure both the database and its directory
+are private and owned by the service account. Run these examples as that
+account through an authorized host administration channel:
+
+```sh
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 upgrade
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 add-scope project-b qa-b --project-cents 100 --session-cents 50
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 grant-project analyst-b project-b
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 grant-session analyst-b project-b qa-b
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 revoke-session analyst-b project-b qa-b
+uv run --locked python -m nexvary_mq.gateway_access /private/mq/ledger.sqlite3 revoke-project analyst-b project-b
+```
+
+The migration from version 1 to version 2 is additive and transactional.
+It keeps attempts, holds, usage events and suspensions, and starts with no
+memberships or grants. Session grants require an existing project membership
+and a session belonging to that project. Revoking a project removes the
+principal's session grants in that project. Re-granting membership requires
+separate session grants. Access changes and their audit records commit
+together. Restrict the ledger directory and the service UID to the gateway
+and trusted administrators. Record the supervising human identity in the
+host's administrative audit trail when several administrators share a UID.
+
+Configure `NEXVARY_GATEWAY_IDENTITY_DIGESTS` as a nonempty JSON object of
+stable principal IDs to distinct lowercase SHA-256 digests of independently
+generated, high-entropy bearer tokens. Use the service's protected environment
+configuration and distribute raw tokens through an approved secret channel.
+Use up to 32 named principals. Never reassign a principal ID to a different person. A new token may replace the digest for the
+same principal. Restart the service after changing or removing a token
+digest to invalidate all existing process-local sessions. The optional
+legacy operator digest must differ from every named digest.
+
+Named clients sign in with `POST /api/session`, the configured `Origin` and
+their bearer token. With the resulting cookie and matching origin, send
+`POST /api/projects/{project_id}/qa-sessions/{session_id}/local-provider/dispatch`
+with a UUID `request_id` and optional fixture `scenario`. Read the first
+attempt using `GET /api/projects/{project_id}/qa-sessions/{session_id}/local-provider/receipts/{request_id}`
+and the cookie. For scope denial the API returns `403 access_denied`; for
+unavailable authorization storage it returns `503 budget_unverifiable`.
+The legacy dispatch route is absent in named mode. If configuration is
+removed, schema 2 still refuses legacy reservation and claim. Schema 1
+remains available for existing single-operator fixtures.
+
+### Restore and verify
+
+The SQLite snapshot command supports schemas 1 and 2. A version-2 snapshot
+includes membership, grants and the access-change audit table alongside the
+budget ledger. Keep the credential-digest configuration in the protected
+deployment configuration backup. It is separate from the SQLite file.
+Never roll back to single-operator dispatch as incident recovery for a
+scoped deployment. Restore into a fresh path with the gateway fenced.
+Reapply access changes and credential revocations committed after the
+checkpoint from authoritative administrative records. An older snapshot
+can resurrect a previously revoked grant. Verify positive and negative
+access and reconcile attempts and billing before un-fencing the service.
+
+See the [security model](../security/model.md#loopback-gateway-project-and-qa-session-grants)
+for revocation ordering and the [MQ-008 handover](../handover/2026-12-07-mq-008.md)
+for test evidence. The first live provider still requires the intended
+deployment's identity lifecycle, gateway isolation and billing controls
+plus explicit owner approval.

@@ -141,3 +141,24 @@
   and opened [draft PR #6](https://github.com/nexvary/Nexvary-mq/pull/6)
   against MQ-006. See the [redacted results and commands](docs/handover/2026-12-06-mq-007.md)
   and [PR checks](https://github.com/nexvary/Nexvary-mq/pull/6/checks).
+
+## 2026-12-07 — MQ-008
+
+- Verified the remote MQ-007 head
+  `1062a610e75d851f4ab3fe21c49f49b850f17664` and open draft PR #6.
+  Confirmed there were no repository issues or overlapping branch work.
+  Claimed MQ-008 on `feat/mq-008-project-session-authorization`.
+- Added named gateway sessions and schema-2 project memberships, QA
+  session grants and access change auditing. Authorization precedes
+  receipt lookup and shares a transaction with budget reservation and
+  dispatch intent. Revocation blocks later admissions and receipt reads
+  while preserving accounting for already authorized sends.
+- Used real loopback HTTP to verify two principals and two scopes,
+  zero attempts and sends on denial, durable revocation, a concurrent
+  in-flight send, storage failure and snapshot recovery. Passed 53
+  backend, 14 worker and 12 Chromium checks. All eight scoped checks
+  passed again in the network-disabled Docker rehearsal.
+- Published [implementation 47d9749](https://github.com/nexvary/Nexvary-mq/commit/47d97495770f299bc037cce0490db39e17eefda1)
+  and opened [draft PR #7](https://github.com/nexvary/Nexvary-mq/pull/7)
+  against MQ-007. See the [handover](docs/handover/2026-12-07-mq-008.md)
+  and [PR checks](https://github.com/nexvary/Nexvary-mq/pull/7/checks).

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 from uuid import UUID
 
-from .budget import Attempt, BudgetError, Ledger, Receipt, Scope, Usage, audit
+from .budget import Attempt, BudgetError, GatewayAccess, Ledger, Receipt, Scope, Usage, audit
 
 LOCAL_SCOPE = Scope("local-project", "local-session")
 Scenario = Literal["success", "retry", "fallback", "missing_usage", "disconnect", "overrun"]
@@ -58,29 +58,35 @@ class LocalGateway:
         self.ledger = ledger
         self.provider = provider
 
-    def dispatch(self, request_id: UUID, scenario: Scenario) -> DispatchReceipt:
+    def dispatch(
+        self, request_id: UUID, scenario: Scenario, *, access: GatewayAccess | None = None,
+    ) -> DispatchReceipt:
         routes = {
             "retry": (PRIMARY, PRIMARY),
             "fallback": (PRIMARY, SECONDARY),
         }.get(scenario, (PRIMARY,))
         for ordinal, route in enumerate(routes, start=1):
             attempt = Attempt(
-                LOCAL_SCOPE, str(request_id), ordinal, scenario,
+                access.scope if access is not None else LOCAL_SCOPE, str(request_id), ordinal, scenario,
                 route.name, route.tariff, route.ceiling,
             )
-            receipt, should_continue = self._dispatch_attempt(attempt, scenario)
+            receipt, should_continue = self._dispatch_attempt(attempt, scenario, access)
             if not should_continue:
                 break
         return DispatchReceipt(ordinal, receipt)
 
-    def _dispatch_attempt(self, attempt: Attempt, scenario: Scenario) -> tuple[Receipt, bool]:
+    def _dispatch_attempt(
+        self, attempt: Attempt, scenario: Scenario, access: GatewayAccess | None,
+    ) -> tuple[Receipt, bool]:
         try:
-            receipt = self.ledger.reserve(attempt)
-            audit(attempt, receipt.state, receipt.actual)
-            if receipt.state != "reserved":
-                return receipt, False
-
-            claimed, receipt = self.ledger.claim(attempt)
+            if access is None:
+                receipt = self.ledger.reserve(attempt)
+                audit(attempt, receipt.state, receipt.actual)
+                if receipt.state != "reserved":
+                    return receipt, False
+                claimed, receipt = self.ledger.claim(attempt)
+            else:
+                claimed, receipt = self.ledger.admit(attempt, access)
             if not claimed:
                 return receipt, False
             audit(attempt, "dispatch_intent")

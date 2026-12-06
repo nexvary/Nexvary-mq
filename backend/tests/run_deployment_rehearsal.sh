@@ -17,7 +17,7 @@ trap 'exit 143' TERM
 mkdir -p "$build_context/backend/tests"
 cp -R backend/nexvary_mq "$build_context/backend/"
 find "$build_context/backend" -type d -name __pycache__ -prune -exec rm -rf {} +
-cp backend/tests/Deployment.Dockerfile backend/tests/deployment_rehearsal.py "$build_context/backend/tests/"
+cp backend/tests/Deployment.Dockerfile backend/tests/deployment_rehearsal.py backend/tests/test_*.py "$build_context/backend/tests/"
 cp pyproject.toml uv.lock "$build_context/"
 image_id_file="$build_context/image-id"
 set --
@@ -38,3 +38,8 @@ run_phase() {
 }
 run_phase source ""
 run_phase restore ",readonly"
+
+docker run --rm --pull never --network none --read-only --cap-drop ALL \
+    --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=64m \
+    --entrypoint /opt/nexvary/.venv/bin/python "$image_id" \
+    -B -m unittest discover -s backend/tests -p test_gateway_access.py -v

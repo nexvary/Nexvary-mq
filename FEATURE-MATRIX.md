@@ -14,3 +14,20 @@
 | Visual, localization, accessibility, performance, stability and regression testing for target apps | Planned | Real fixtures and artifacts |
 | iOS, web and compatibility testing for target apps | Planned | Real simulator and browser sessions |
 | Permissions, defensive controls, network failure and API integration testing for target apps | Planned | Authorized fixtures and scoped acceptance tests |
+| MQ-008 scoped gateway authorization | Verified with loopback fixture | [Authorization and revocation evidence](docs/handover/2026-12-07-mq-008.md) |
+
+## Owner-approved Server Edition targets
+
+| Requirement | State | Acceptance checkpoints |
+| --- | --- | --- |
+| MQ-MODE-01 | Planned | Deterministic Android and web runs, meaningful assertions and zero inference calls. |
+| MQ-MODE-02 | Planned | Real Ollama and LM Studio requests, capability checks and failure isolation. |
+| MQ-MODE-03 | Planned | Scoped BYOK, verified pricing and authorized adapter evidence for each provider. |
+| MQ-MODE-04 | Planned | Deterministic default, explicit mode selection, reports and no silent fallback. |
+| MQ-MODE-05 | Planned | Typed assistive suggestions and independent deterministic evidence. |
+| MQ-SRV-01 | Planned | Idempotent Ubuntu install with secure bootstrap and preflight. |
+| MQ-SRV-02 | Planned | Bilingual operational dashboard with measured values. |
+| MQ-SRV-03 | Planned | Authenticated isolated workers with bounded leases and cancellation. |
+| MQ-SRV-04 | Planned | Approved versioned upgrade and verified recovery. |
+| MQ-SRV-05 | Planned | Resource limits, audit and backup with verified restore. |
+| MQ-SRV-06 | Planned | Release acceptance across security, usability, load and recovery. |

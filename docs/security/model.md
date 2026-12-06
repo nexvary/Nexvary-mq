@@ -22,9 +22,9 @@ asset policy, frame blocking and restrictive browser permissions.
 
 ## Future boundaries
 
-Stage 1 has one operator role and process-local sessions. Add individual
-accounts, project authorization, shared sessions, audit logging and hardened
-deployment before exposing project data or administering shared facilities.
+Stage 1 has one operator role and process-local sessions. Shared sessions,
+full account lifecycle management and hardened deployment remain required
+before exposing project data or administering shared facilities.
 
 Treat applications, builds, archives, UI observations, logs and artifacts as
 untrusted. Store project evidence under scoped identifiers and validate archive
@@ -34,3 +34,37 @@ typed allowlisted actions before enabling workers.
 
 The local Android CLI has its own [device isolation baseline](android-worker.md)
 and operator-controlled host prerequisites.
+
+## Loopback gateway project and QA session grants
+
+MQ-008 adds named fixture gateway identities. A server-configured map binds
+a unique token digest to a stable principal ID. A successful sign-in stores
+that ID with the opaque session in memory. The principal never comes from a
+request body, project path or forwarded header. Named sessions have no
+operator runtime or access administration rights. The legacy operator
+credential has no implicit project or QA session grants.
+
+On a schema-2 ledger, each dispatch or receipt request requires both a
+project membership and a matching QA session grant. The grant's composite
+foreign keys bind the session to the requested project. The API checks
+authorization before looking up a prior attempt, so an unauthorized caller
+gets the same denial whether the receipt exists or not. A grant allows
+access to receipts within that QA session. Receipt reads are protected by
+the session cookie and return no-store responses.
+
+The authorization check, reservation and dispatch intent for each scoped
+attempt commit in one SQLite write transaction. Access administration uses
+the same database writer lock. If revocation commits first, the request
+gets no new hold, intent or provider send. An intent that committed first
+may still send and settle after revocation. Revocation does not cancel
+network I/O already authorized, erase accounting or waive a pending hold.
+Every retry or fallback needs another authorization transaction. A receipt
+read that already passed its transaction can finish; subsequent reads and
+replays are denied.
+
+The ledger records access changes with principal, scope, action, service
+UID and timestamp. Export application warnings to a restricted sink for
+scope and storage denials. Rejection warnings contain only the typed scope,
+principal and reason; credential values and request payloads are excluded.
+Use the [deployment runbook](../deployment/runbook.md#scoped-loopback-gateway)
+for offline administration, migration and recovery.
