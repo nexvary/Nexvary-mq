@@ -6,3 +6,10 @@
 - Reviewed upstream revision `e21de04d4cc66a8e936309dc2a034dab7c5d4d75`, MIT license and notice, workflow, worker scripts and reuse candidates.
 - Upstream `python3 -m unittest discover -s tests` ran 288 cases with 5 loopback permission errors and 3 skips in the ordinary sandbox. The approved loopback-capable rerun finished with 285 passes and 3 skips. Test output includes a mocked provider cost. No paid requests or runners were started.
 - Validated the required documentation inventory, relative Markdown links and Git whitespace. Device and platform security acceptance remain future work.
+- Pushed the governance branch at `c8491888fe4588369ca539f62f77e1c555ed9323`. GitHub selected it as the initial default branch.
+
+## 2026-12-06 — MQ-002
+
+- Opened the Stage 1 API foundation branch from the published governance baseline.
+- Added the locked Python service, its liveness and OpenAPI contract tests, and a backend workflow.
+- Locked install, Python compilation, both ASGI tests and a real Uvicorn loopback liveness check passed. Browser, device and production security checks remain pending.
