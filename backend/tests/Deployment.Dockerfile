@@ -9,5 +9,5 @@ COPY backend/nexvary_mq backend/nexvary_mq
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
     uv sync --locked --no-editable && chmod -R a+rX /opt/nexvary
-COPY backend/tests/deployment_rehearsal.py backend/tests/deployment_rehearsal.py
+COPY backend/tests/*.py backend/tests/
 ENTRYPOINT ["/opt/nexvary/.venv/bin/python", "-B", "backend/tests/deployment_rehearsal.py"]

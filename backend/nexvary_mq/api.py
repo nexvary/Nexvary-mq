@@ -110,7 +110,7 @@ def create_app(
     @app.get("/api/runtime", response_model=RuntimeResponse)
     async def runtime() -> RuntimeResponse:
         return RuntimeResponse(
-            version=VERSION, operator_access="configured" if config.origin else "unavailable"
+            version=VERSION, operator_access="configured" if config.token_digest else "unavailable"
         )
 
     @app.post("/api/session", status_code=204)

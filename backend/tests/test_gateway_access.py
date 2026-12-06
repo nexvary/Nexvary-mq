@@ -246,7 +246,9 @@ class UpgradeCompatibilityTests(GatewayHTTPHarness, TestCase):
     def test_scoped_mode_denies_unupgraded_ledger_without_creating_a_hold(self):
         self.initialize()
         self.env["NEXVARY_GATEWAY_IDENTITY_DIGESTS"] = IDENTITIES
+        self.env.pop("NEXVARY_OPERATOR_TOKEN_SHA256")
         self.start_api()
+        self.assertEqual(self.client.get("/api/runtime").json()["operator_access"], "unavailable")
         self.assertEqual(self.client.post("/api/session", headers={
             "Origin": self.origin, "Authorization": f"Bearer {ALICE}",
         }).status_code, 204)
