@@ -96,3 +96,25 @@
 - Published [implementation 206ee91](https://github.com/nexvary/Nexvary-mq/commit/206ee91d6d72c2090ca68708cd5de83eadfbe252)
   and opened [draft PR #4](https://github.com/nexvary/Nexvary-mq/pull/4)
   against the MQ-004 branch. See the [PR checks](https://github.com/nexvary/Nexvary-mq/pull/4/checks).
+
+## 2026-12-06 — MQ-006
+
+- Verified the default branch, the four existing draft PRs, the absence of
+  repository issues and the remote MQ-005 head
+  `e819b40c67038cc1e8a7236f34dc244461b8d741`. Checked all published branches
+  for overlapping work and claimed MQ-006 on
+  `feat/mq-006-provider-gateway-readiness`.
+- Added an opt-in fixture transport to the existing operator dispatch path.
+  Each admitted attempt sends one HTTP request to a fixed loopback listener.
+  The fixture receive log and a separate SQLite connection verify pre-send
+  reservation and intent, zero sends on denial, one settlement per attempt,
+  retained holds after ambiguous responses and restart, separate retry and
+  fallback reservations, and overrun suspension.
+- Verified 40 backend tests, 14 Android worker checks and 12 Chromium
+  checks. Locked installs, Python compilation, the frontend build, npm audit
+  and Git whitespace checks passed. The
+  [MQ-006 handover](docs/handover/2026-12-06-mq-006.md) records the commands
+  and deployment-only acceptance gates.
+- Published [implementation 8687817](https://github.com/nexvary/Nexvary-mq/commit/86878171beb19bb48df7acfb91a1a1014a094298)
+  and opened [draft PR #5](https://github.com/nexvary/Nexvary-mq/pull/5)
+  against the MQ-005 branch. See the [PR checks](https://github.com/nexvary/Nexvary-mq/pull/5/checks).

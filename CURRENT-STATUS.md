@@ -41,3 +41,13 @@ usage keeps the hold and a reported overrun suspends the route and scopes.
 The local fixture performs no network I/O. Live provider enablement remains
 gated on trusted metering, enforceable tariffs and deployment controls. See
 the [MQ-005 handover](docs/handover/2026-12-06-mq-005.md).
+
+[Draft PR #5](https://github.com/nexvary/Nexvary-mq/pull/5) targets MQ-005.
+MQ-006 exercises the MQ-005 dispatch path against an opt-in HTTP fixture on
+`127.0.0.1`. The receiver verifies both committed holds and the dispatch
+intent from an independent SQLite connection. HTTP tests cover zero sends
+on denial, settlement and replay, unresolved usage after restart, and
+independent reservations for explicit retry and fallback. Deployment
+authorization, credential and egress isolation, trusted metering, tariff
+validation and recovery remain first-provider gates. See the
+[MQ-006 handover](docs/handover/2026-12-06-mq-006.md).

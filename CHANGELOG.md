@@ -10,3 +10,4 @@
 - Added an operator-run Android install and launch smoke test with screenshot and scoped crash evidence.
 - Hardened local Android target binding, APK staging and evidence handling, and documented the provider budget contract.
 - Added durable project and QA session budget enforcement with an opt-in local provider fixture, retry and fallback reservations, and usage reconciliation.
+- Verified the provider dispatch gateway against loopback HTTP fixtures using durable reservation, replay and failure-path checks.

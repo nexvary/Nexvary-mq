@@ -187,3 +187,35 @@ Rollback by unsetting `NEXVARY_LOCAL_PROVIDER_LEDGER` and restarting the API.
 Keep the database for accounting and review. The endpoint is registered only
 when the ledger is explicitly enabled and the operator is configured for
 local HTTP. The fixture is scoped to local acceptance on one host.
+
+## MQ-006 loopback HTTP acceptance
+
+The same operator endpoint and ledger can use an HTTP fixture. With the local
+setup above, set `NEXVARY_LOCAL_PROVIDER_HTTP_PORT` and
+`NEXVARY_LOCAL_PROVIDER_FALLBACK_HTTP_PORT` to distinct decimal ports for two
+test listeners bound to `127.0.0.1`. The service validates both ports at
+startup when either is set. Unset both and restart to return to the
+in-process fixture. The local route can still be disabled by unsetting the
+ledger path. Keep the SQLite file and outstanding holds in either rollback.
+
+Each attempt opens one direct connection to the server-selected port and
+sends one `POST /dispatch`. The JSON body contains `attempt_id` (project,
+session, request UUID and ordinal joined by slashes), `route` and `scenario`.
+The client uses a two-second socket inactivity timeout and accepts a bounded
+HTTP 200 JSON response with a single content length of up to 4096 bytes.
+The object echoes `attempt_id`, supplies `actual_cents` as an integer in
+the ledger range or explicit `null`, and may include a boolean `retryable`.
+The adapter generates the fixture usage event ID from the attempt ID.
+The client makes direct connections without proxies, follows zero redirects
+and makes zero transport retries. Requests carry only fixture fields.
+The operator session and credentials stay on the API side of the boundary.
+
+An invalid or mismatched response, non-200 status, timeout or disconnect
+leaves usage pending. In the explicit `retry` scenario the fixture can
+authorize the next attempt with a verified zero. In the explicit `fallback`
+scenario a valid envelope with null usage and the retryable flag can select
+the second port while the first hold remains pending. Both use the existing
+fresh-reservation path. These ports and the meter are trusted test fixtures
+on an isolated local development host. See the
+[MQ-006 handover](../handover/2026-12-06-mq-006.md) for the locally verified
+cases and the separate deployment gates.
