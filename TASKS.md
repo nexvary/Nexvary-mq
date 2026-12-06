@@ -11,4 +11,20 @@ Claim a Ready task before implementation. Update its assignee, branch, acceptanc
 | MQ-005 | P1 | MQ-004 | Codex | Verified | Enforce durable project and QA session budgets through local provider dispatch | 17 budget, 8 existing API, 14 Android worker and 12 Chromium checks passed. Loopback HTTP and restart passed. | [Draft PR #4](https://github.com/nexvary/Nexvary-mq/pull/4) | Owner review before merge. Real provider enablement remains gated. |
 | MQ-006 | P1 | MQ-005 | Codex | Verified | Verify the MQ-005 reservation and dispatch path across a loopback HTTP boundary | 40 backend checks, including 15 MQ-006 checks, 14 Android worker checks and 12 Chromium checks passed. See [acceptance evidence](docs/handover/2026-12-06-mq-006.md). | [8687817](https://github.com/nexvary/Nexvary-mq/commit/86878171beb19bb48df7acfb91a1a1014a094298), [Draft PR #5](https://github.com/nexvary/Nexvary-mq/pull/5) | Owner review and first-provider deployment gates |
 | MQ-007 | P1 | MQ-006 | Codex | Verified | Rehearse offline gateway isolation and consistent SQLite recovery, and document first-provider deployment gates | Both Docker rehearsal phases passed. 45 backend, 14 worker and 12 Chromium checks passed. See [redacted results](docs/handover/2026-12-06-mq-007.md). | [3076f78](https://github.com/nexvary/Nexvary-mq/commit/3076f788c56acb395e003e246061e1481ad0a251), [Draft PR #6](https://github.com/nexvary/Nexvary-mq/pull/6) | Intended deployment acceptance, multi-scope authorization and explicit owner approval |
-| MQ-008 | P1 | MQ-007 | Codex | In Progress | Require persistent project membership and QA session grants before gateway admission or receipt access | Pending | `feat/mq-008-project-session-authorization` | Intended deployment verification and owner approval |
+| MQ-008 | P1 | MQ-007 | Codex | Verified | Require durable project membership and QA session grants before gateway admission or receipt access | 53 backend, 14 Android worker and 12 Chromium checks passed. All 8 scoped checks passed again without networking. See [handover](docs/handover/2026-12-07-mq-008.md). | [47d9749](https://github.com/nexvary/Nexvary-mq/commit/47d97495770f299bc037cce0490db39e17eefda1), [Draft PR #7](https://github.com/nexvary/Nexvary-mq/pull/7) | Intended deployment verification and explicit owner approval |
+
+## Planned requirement checkpoints
+
+| ID | State | Checkpoint |
+| --- | --- | --- |
+| MQ-MODE-01 | Planned | Integrate Android and web deterministic runs with evidence and zero inference calls. |
+| MQ-MODE-02 | Planned | Verify each authorized local adapter independently, including cancellation and unavailable models. |
+| MQ-MODE-03 | Planned | Verify each BYOK adapter's isolated credential lifecycle, tariff and usage. |
+| MQ-MODE-04 | Planned | Persist authorized mode selection and verify deterministic defaults and failure behavior. |
+| MQ-MODE-05 | Planned | Verify typed assistive outputs against known defects and evidence. |
+| MQ-SRV-01 | Planned | Rehearse secure installation and preflight on Ubuntu 24.04. |
+| MQ-SRV-02 | Planned | Wire the bilingual dashboard to real project, worker and run state. |
+| MQ-SRV-03 | Planned | Verify worker leases, reconnect, cancellation and evidence isolation. |
+| MQ-SRV-04 | Planned | Rehearse versioned upgrade and recovery on a disposable server. |
+| MQ-SRV-05 | Planned | Exercise resource caps and restore the deployment's accounting and audit records. |
+| MQ-SRV-06 | Planned | Publish acceptance results and measured hardware requirements. |

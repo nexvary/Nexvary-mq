@@ -219,3 +219,16 @@ fresh-reservation path. These ports and the meter are trusted test fixtures
 on an isolated local development host. See the
 [MQ-006 handover](../handover/2026-12-06-mq-006.md) for the locally verified
 cases and the separate deployment gates.
+
+## MQ-008 scoped fixture admission
+
+Schema 2 requires an authenticated named principal, project membership
+and a matching QA session grant in each admission transaction. That
+transaction authorizes before lookup or reservation and commits the hold
+and dispatch intent together. It serializes with grant revocation. Receipt
+lookup uses the same grant check before exposing the first attempt.
+Settlement and reconciliation continue for already authorized dispatches
+after grants are revoked. The
+[scoped gateway runbook](../deployment/runbook.md#scoped-loopback-gateway)
+covers setup, upgrade and restore. Schema 1 retains the original fixture
+workflow.

@@ -11,3 +11,24 @@
 | 6 | iOS and web workers, compatible builds and cross-platform reporting | macOS simulator run and Playwright run using authorized fixtures |
 | 7 | Parallel allocation, scheduling, RBAC, GitHub integration and extensions | Isolation, retry and load tests, scaling measurements under approved limits |
 | 8 | Production hardening and release | Security audit, complete regression evidence, verified deploy and recovery, owner release approval |
+
+## Server Edition acceptance milestones
+
+The owner-approved requirements in [AGENTS.md](AGENTS.md) set the target.
+Deliver deterministic worker and dashboard integration and scoped gateway
+authorization before enabling provider egress. Validate local adapters and
+BYOK separately, then exercise the server installation and recovery profile.
+
+| Requirement | Acceptance checkpoints |
+| --- | --- |
+| MQ-MODE-01 | Android and web fixtures complete with AI disabled and zero inference calls. Verify iOS on an authorized macOS worker. |
+| MQ-MODE-02 | Verify Ollama and LM Studio independently for capability discovery, bounded inference, cancellation and offline failure. |
+| MQ-MODE-03 | Verify OpenAI, Gemini, Anthropic and DeepSeek independently for scoped BYOK, tariffs, metering, denial and authorized requests. |
+| MQ-MODE-04 | Persist an explicit authorized mode per scope and report the actual provider and model. Verify default mode, revocation and no silent fallback. |
+| MQ-MODE-05 | Use known-defect fixtures to verify typed suggestions and preserve deterministic assertions as the evidence authority. |
+| MQ-SRV-01 | Reproduce pinned Ubuntu 24.04 installation, secure bootstrap, readiness and firewall preflight. |
+| MQ-SRV-02 | Verify bilingual operational views against actual projects, grants, workloads and reports. |
+| MQ-SRV-03 | Verify authenticated worker registration, allocation, lease expiry, cancellation and artifact isolation. |
+| MQ-SRV-04 | Exercise an approved, integrity-checked upgrade and recovery on a disposable server. |
+| MQ-SRV-05 | Measure resource limits and alerts. Restore application data, secret references and budget records with egress fenced. |
+| MQ-SRV-06 | Publish scoped security, accessibility, functional, load and recovery evidence with measured hardware requirements. |
