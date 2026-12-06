@@ -23,3 +23,13 @@ See the [runbook](docs/testing/android-smoke.md), [device report](docs/testing/e
 [screenshot](docs/testing/evidence/mq-003/screen.png), [development log](DEVELOPMENT-LOG.md)
 and [MQ-003 handover](docs/handover/2026-12-06-mq-003.md). Production deployment
 and shared account/project controls remain planned.
+
+[Draft PR #3](https://github.com/nexvary/Nexvary-mq/pull/3) targets MQ-003.
+MQ-004 verified the [Android worker isolation baseline](docs/security/android-worker.md)
+against one authorized Android 9 AVD. The CLI checks the assigned target and APK
+digest before install, pins the ADB transport and bounds command execution.
+Dedicated host identity, storage and egress controls remain deployment
+prerequisites. The [provider budget contract](docs/providers/budget-contract.md)
+defines atomic reservation and reconciliation. Provider dispatch and ledger
+enforcement are pending implementation. See the
+[MQ-004 handover](docs/handover/2026-12-06-mq-004.md).

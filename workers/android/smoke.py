@@ -6,6 +6,9 @@ import json
 import os
 import re
 import selectors
+import signal
+import socket
+import stat
 import struct
 import subprocess
 import tempfile
@@ -15,6 +18,8 @@ from pathlib import Path
 
 PACKAGE = r"[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+"
 ACTIVITY = r"\.?[a-zA-Z_][a-zA-Z0-9_$]*(?:\.[a-zA-Z_][a-zA-Z0-9_$]*)*"
+ADB_HOST = "127.0.0.1"
+ADB_SERVER_VERSION_REPLY = b"OKAY00040029"  # ADB protocol 41
 MAX_APK_BYTES = 128 * 1024 * 1024
 MAX_PNG_BYTES = 24 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -104,6 +109,7 @@ class Commands:
             with subprocess.Popen(
                 argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, env=self.environment, cwd=self.environment["HOME"],
+                start_new_session=True,
             ) as process, selectors.DefaultSelector() as selector:
                 try:
                     selector.register(process.stdout, selectors.EVENT_READ)
@@ -119,9 +125,12 @@ class Commands:
                     else:
                         raise subprocess.TimeoutExpired(argv, timeout)
                     result["exit_code"] = process.wait(timeout=max(0, deadline - time.monotonic()))
-                finally:
-                    if process.poll() is None:
-                        process.kill()
+                except BaseException:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    raise
             if result["exit_code"] != 0:
                 raise SmokeError(f"{name}_command_failed")
         except subprocess.TimeoutExpired as error:
@@ -132,32 +141,116 @@ class Commands:
         return bytes(output)
 
 
+def check_adb_server(port):
+    # Read-only ADB host probe. An SDK client may replace an incompatible daemon.
+    deadline = time.monotonic() + 2
+    response = bytearray()
+    try:
+        with socket.create_connection((ADB_HOST, port), timeout=2) as server:
+            server.sendall(b"000chost:version")
+            while len(response) < len(ADB_SERVER_VERSION_REPLY):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError
+                server.settimeout(remaining)
+                chunk = server.recv(len(ADB_SERVER_VERSION_REPLY) - len(response))
+                if not chunk:
+                    break
+                response.extend(chunk)
+    except OSError as error:
+        raise SmokeError("adb_server_unavailable") from error
+    if response != ADB_SERVER_VERSION_REPLY:
+        raise SmokeError("adb_server_incompatible")
+
+
+def stage_apk(source_path, staged_path):
+    digest = hashlib.sha256()
+    copied = 0
+    try:
+        fd = os.open(source_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as error:
+        raise SmokeError("apk_open_failed") from error
+    with os.fdopen(fd, "rb") as source:
+        before = os.fstat(source.fileno())
+        if not stat.S_ISREG(before.st_mode):
+            raise SmokeError("apk_is_not_regular")
+        if not 0 < before.st_size <= MAX_APK_BYTES:
+            raise SmokeError("apk_size_out_of_range")
+        with staged_path.open("xb") as destination:
+            while chunk := source.read(1024 * 1024):
+                copied += len(chunk)
+                if copied > MAX_APK_BYTES:
+                    raise SmokeError("apk_size_out_of_range")
+                destination.write(chunk)
+                digest.update(chunk)
+        after = os.fstat(source.fileno())
+    if copied != before.st_size or (before.st_mtime_ns, before.st_ctime_ns) != (
+        after.st_mtime_ns, after.st_ctime_ns,
+    ):
+        raise SmokeError("apk_changed_during_staging")
+    return digest.hexdigest()
+
+
 def smoke(args, commands, report):
     staged_apk = Path(commands.environment["HOME"]) / "target.apk"
+    endpoint = ["-H", ADB_HOST, "-P", str(args.adb_port)]
+
+    def adb_host(step, *arguments):
+        return commands.run(
+            step, [str(args.adb), *endpoint, *arguments],
+            record=["adb", *endpoint, *arguments], timeout=5,
+        )
+
+    version = commands.run(
+        "adb_client_version", [str(args.adb), "version"], record=["adb", "version"], timeout=5,
+    )
+    if not version.startswith(b"Android Debug Bridge version 1.0.41\n"):
+        raise SmokeError("adb_client_incompatible")
+    check_adb_server(args.adb_port)
+    report["device"]["adb_server_protocol"] = 41
+    listing = adb_host("device_inventory", "devices", "-l").decode(errors="replace")
+    rows = listing.strip().splitlines()
+    if len(rows) != 2 or rows[0] != "List of devices attached":
+        raise SmokeError("adb_server_requires_one_device")
+    fields = rows[1].split()
+    if fields[:2] != [args.serial, "device"]:
+        raise SmokeError("adb_device_not_assigned")
+    transport_ids = [field.removeprefix("transport_id:") for field in fields[2:]
+                     if field.startswith("transport_id:")]
+    if len(transport_ids) != 1 or not re.fullmatch(r"[1-9][0-9]{0,18}", transport_ids[0]):
+        raise SmokeError("adb_transport_id_unavailable")
+    target = [*endpoint, "-t", transport_ids[0]]
+    report["device"]["transport_id"] = int(transport_ids[0])
 
     def adb(step, *arguments, **options):
-        target = ["-P", str(args.adb_port), "-s", args.serial]
         return commands.run(
             step, [str(args.adb), *target, *arguments],
             record=["adb", *target, *("<apk>" if arg == str(staged_apk) else arg for arg in arguments)],
             **options,
         )
 
-    apk_size = args.apk.stat().st_size
-    if not 0 < apk_size <= MAX_APK_BYTES:
-        raise SmokeError("apk_size_out_of_range")
-    digest = hashlib.sha256()
-    copied = 0
-    with args.apk.open("rb") as source, staged_apk.open("xb") as destination:
-        while chunk := source.read(1024 * 1024):
-            copied += len(chunk)
-            if copied > MAX_APK_BYTES:
-                raise SmokeError("apk_size_out_of_range")
-            destination.write(chunk)
-            digest.update(chunk)
-    if copied != apk_size:
-        raise SmokeError("apk_size_changed")
-    report["app"]["sha256"] = digest.hexdigest()
+    if adb("target_serial", "get-serialno").strip() != args.serial.encode():
+        raise SmokeError("adb_device_not_assigned")
+    if adb("boot_state", "shell", "getprop", "sys.boot_completed").strip() != b"1":
+        raise SmokeError("boot_incomplete")
+    if adb("emulator_check", "shell", "getprop", "ro.kernel.qemu").strip() != b"1":
+        raise SmokeError("target_is_not_an_emulator")
+    avd = adb("avd_identity", "shell", "getprop", "ro.boot.qemu.avd_name").strip()
+    if not avd:
+        avd = adb("avd_kernel_identity", "shell", "getprop", "ro.kernel.qemu.avd_name").strip()
+    if avd != args.avd_name.encode():
+        raise SmokeError("avd_not_assigned")
+    if adb("active_user", "shell", "am", "get-current-user").strip() != b"0":
+        raise SmokeError("android_owner_user_required")
+    if adb_host("forward_inventory", "forward", "--list").strip():
+        raise SmokeError("adb_forward_present")
+    if adb("reverse_inventory", "reverse", "--list").strip():
+        raise SmokeError("adb_reverse_present")
+
+    digest = stage_apk(args.apk, staged_apk)
+    if digest != args.apk_sha256:
+        raise SmokeError("apk_digest_mismatch")
+    report["app"]["sha256"] = digest
 
     badging = commands.run(
         "inspect_apk", [str(args.aapt), "dump", "badging", str(staged_apk)],
@@ -170,12 +263,6 @@ def smoke(args, commands, report):
     version = package[3] if re.fullmatch(r"[a-zA-Z0-9._+ -]{1,60}", package[3]) else "[redacted]"
     report["app"].update(version_code=int(package[2]), version_name=version)
 
-    if adb("device_state", "get-state").strip() != b"device":
-        raise SmokeError("device_not_ready")
-    if adb("boot_state", "shell", "getprop", "sys.boot_completed").strip() != b"1":
-        raise SmokeError("boot_incomplete")
-    if adb("emulator_check", "shell", "getprop", "ro.kernel.qemu").strip() != b"1":
-        raise SmokeError("target_is_not_an_emulator")
     properties = {
         "model": "ro.product.model",
         "android_release": "ro.build.version.release",
@@ -188,13 +275,13 @@ def smoke(args, commands, report):
             raise SmokeError(f"invalid_device_{key}")
         report["device"][key] = value
 
-    existing = adb("existing_app", "shell", "cmd", "package", "list", "packages", args.package)
+    existing = adb("existing_app", "shell", "cmd", "package", "list", "packages", "--user", "0", args.package)
     if f"package:{args.package}".encode() in existing.splitlines():
         raise SmokeError("app_already_installed")
-    installed = adb("install", "install", "--no-streaming", str(staged_apk), timeout=60)
+    installed = adb("install", "install", "--no-streaming", "--user", "0", str(staged_apk), timeout=60)
     if b"Success" not in installed.splitlines():
         raise SmokeError("install_not_confirmed")
-    if b"package:" not in adb("installed_path", "shell", "pm", "path", args.package):
+    if b"package:" not in adb("installed_path", "shell", "pm", "path", "--user", "0", args.package):
         raise SmokeError("package_not_found_after_install")
     report["install"] = "passed"
 
@@ -206,7 +293,7 @@ def smoke(args, commands, report):
     component = f"{args.package}/{args.activity}"
     screenshot = None
     try:
-        launched = adb("launch", "shell", "am", "start", "-W", "-S", "-n", component, timeout=30)
+        launched = adb("launch", "shell", "am", "start", "--user", "0", "-W", "-S", "-n", component, timeout=30)
         if b"Status: ok" not in launched.splitlines():
             raise SmokeError("launch_not_confirmed")
         for attempt in range(5):
@@ -239,7 +326,8 @@ def smoke(args, commands, report):
 
     if report["crash_events"]["events"]:
         raise SmokeError("activity_manager_reported_crash_or_anr")
-    (args.evidence / "screen.png").write_bytes(screenshot)
+    with (args.evidence / "screen.png").open("xb") as image:
+        image.write(screenshot)
     report["screenshot"] = {
         "path": "screen.png", "size_px": dimensions, "sha256": hashlib.sha256(screenshot).hexdigest(),
     }
@@ -251,23 +339,35 @@ def main():
     parser.add_argument("--aapt", type=Path, required=True)
     parser.add_argument("--adb-port", type=int, required=True, help="dedicated loopback ADB server port")
     parser.add_argument("--serial", required=True, help="local emulator serial, such as emulator-5554")
+    parser.add_argument("--avd-name", required=True, help="name of the provisioned AVD")
     parser.add_argument("--apk", type=Path, required=True, help="authorized, single installable APK")
+    parser.add_argument("--apk-sha256", required=True, type=str.lower, help="approved APK digest")
     parser.add_argument("--package", required=True)
     parser.add_argument("--activity", required=True, help="fully qualified launcher activity")
     parser.add_argument("--evidence", type=Path, required=True, help="new private directory")
     args = parser.parse_args()
-    if not re.fullmatch(r"emulator-\d{4,5}", args.serial) or not 1024 <= args.adb_port <= 65535:
-        parser.error("provide a local emulator serial and an unprivileged ADB server port")
+    if not re.fullmatch(r"emulator-[0-9]{4,5}", args.serial):
+        parser.error("provide a local emulator serial")
+    if not 1024 <= args.adb_port <= 65535 or args.adb_port == 5037:
+        parser.error("provide a dedicated unprivileged ADB server port other than 5037")
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}", args.avd_name):
+        parser.error("provide a valid AVD name")
+    if not re.fullmatch(r"[0-9a-f]{64}", args.apk_sha256):
+        parser.error("provide a SHA-256 digest for the authorized APK")
     if not re.fullmatch(PACKAGE, args.package) or not re.fullmatch(PACKAGE, args.activity.replace("$", "_")):
         parser.error("provide valid package and fully qualified activity names")
-    for name in ("adb", "aapt", "apk"):
+    for name in ("adb", "aapt"):
         path = getattr(args, name).resolve()
         if not path.is_file():
             parser.error(f"--{name} must point to a file")
         setattr(args, name, path)
+    args.apk = args.apk.absolute()
     args.evidence = args.evidence.absolute()
     os.umask(0o077)
     try:
+        parent = args.evidence.parent.lstat()
+        if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.geteuid() or parent.st_mode & 0o022:
+            parser.error("--evidence requires an operator-owned parent without group or other write access")
         args.evidence.mkdir(mode=0o700)
     except OSError:
         parser.error("--evidence must be a new directory under an existing writable directory")
@@ -276,21 +376,23 @@ def main():
         "schema": 1,
         "status": "failed",
         "app": {"package": args.package, "activity": args.activity},
-        "device": {"type": "android_emulator", "serial": args.serial},
+        "device": {"type": "android_emulator", "serial": args.serial, "avd_name": args.avd_name},
         "commands": [],
         "install": "pending",
         "launch": "pending",
         "crash_events": {"status": "not_attempted", "events": []},
     }
     try:
-        with tempfile.TemporaryDirectory(prefix="mq-android-") as home:
+        with tempfile.TemporaryDirectory(prefix="mq-android-", dir="/tmp") as home:
             smoke(args, Commands(home, report), report)
         report["status"] = "passed"
     except SmokeError as error:
         report["failure"] = str(error)
     except OSError:
         report["failure"] = "local_io_error"
-    (args.evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    with (args.evidence / "report.json").open("x", encoding="utf-8") as result:
+        json.dump(report, result, indent=2)
+        result.write("\n")
     return 0 if report["status"] == "passed" else 1
 
 
