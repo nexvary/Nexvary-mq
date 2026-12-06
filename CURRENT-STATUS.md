@@ -51,3 +51,13 @@ independent reservations for explicit retry and fallback. Deployment
 authorization, credential and egress isolation, trusted metering, tariff
 validation and recovery remain first-provider gates. See the
 [MQ-006 handover](docs/handover/2026-12-06-mq-006.md).
+
+[Draft PR #6](https://github.com/nexvary/Nexvary-mq/pull/6) targets MQ-006.
+MQ-007 rehearses gateway deployment and SQLite recovery in isolated Linux
+containers with synthetic credentials and charges. The restored checkpoint
+preserves settled usage, pending reservations and replay protection.
+The operator API still uses a server-selected scope. Production
+project/session grants, secret and egress policy, trusted metering and
+deployed-storage recovery remain first-provider gates. See the
+[deployment runbook](docs/deployment/runbook.md) and
+[MQ-007 handover](docs/handover/2026-12-06-mq-007.md).

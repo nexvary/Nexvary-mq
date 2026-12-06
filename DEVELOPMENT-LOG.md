@@ -118,3 +118,26 @@
 - Published [implementation 8687817](https://github.com/nexvary/Nexvary-mq/commit/86878171beb19bb48df7acfb91a1a1014a094298)
   and opened [draft PR #5](https://github.com/nexvary/Nexvary-mq/pull/5)
   against the MQ-005 branch. See the [PR checks](https://github.com/nexvary/Nexvary-mq/pull/5/checks).
+
+## 2026-12-06 — MQ-007
+
+- Verified the published MQ-006 head
+  `8c3658b491a17024e4e2466bd981e1bf486e816f`, draft PR #5, the default
+  branch and the absence of overlapping branches or repository issues.
+  Claimed MQ-007 on `feat/mq-007-deployment-acceptance`.
+- Added an offline Linux container rehearsal with a private synthetic
+  fixture credential and separate gateway and worker UIDs. The existing
+  single operator kept its server-owned scope. Alternate project and
+  session inputs, unauthenticated requests and a redirect produced zero
+  gateway sends to unauthorized listeners. The deployed membership and
+  session grant model remains a first-provider gate.
+- Captured a live WAL-backed SQLite ledger using the backup API. The
+  restore container verified 6 cents settled and 10 cents held at both
+  scopes and replayed the settled UUID without sending or charging again.
+  Verified deduplication, tariff matching, a late correction and hold
+  release on later evidence. The isolated source and restore phases
+  passed alongside 45 backend, 14 worker and 12 browser checks.
+- Published [implementation 3076f78](https://github.com/nexvary/Nexvary-mq/commit/3076f788c56acb395e003e246061e1481ad0a251)
+  and opened [draft PR #6](https://github.com/nexvary/Nexvary-mq/pull/6)
+  against MQ-006. See the [redacted results and commands](docs/handover/2026-12-06-mq-007.md)
+  and [PR checks](https://github.com/nexvary/Nexvary-mq/pull/6/checks).
