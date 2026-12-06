@@ -70,3 +70,5 @@
   the [provider budget design](docs/providers/budget-contract.md), including
   atomic project/session reservations, retry and fallback, reconciliation and
   failure without dispatch. Runtime enforcement is pending implementation.
+- Published [draft PR #3](https://github.com/nexvary/Nexvary-mq/pull/3) against
+  the MQ-003 branch.
