@@ -72,3 +72,27 @@
   failure without dispatch. Runtime enforcement is pending implementation.
 - Published [draft PR #3](https://github.com/nexvary/Nexvary-mq/pull/3) against
   the MQ-003 branch.
+
+## 2026-12-06 — MQ-005
+
+- Claimed MQ-005 on `feat/mq-005-provider-budget` from
+  `49abe49eb795ba925c854bb49f524f104048887a`. PR #3 was still an open
+  draft and GitHub reported no open repository issues.
+- Added a versioned SQLite ledger and the opt-in local operator dispatch route.
+  Each fixture call follows a committed two-scope reservation and a committed
+  intent. The fixture can report zero, leave usage unresolved or trigger
+  fallback or overrun, with no network calls.
+- Verified 17 new budget checks with 8 existing backend tests, including
+  independent connections contending on either cap, idempotency, rollover,
+  abrupt process exit, failed storage, and one committed hold per adapter
+  invocation. Each contention check admitted 3 of 12 attempts for 30 cents.
+- A separate Uvicorn loopback check settled 6 fixture cents, held 10 cents
+  after simulated disconnect, returned HTTP 429 for a new attempt before and
+  after restart, and returned HTTP 503 for an absent ledger.
+- Passed 14 Android worker checks, 12 Chromium checks, the locked installs,
+  frontend production build, npm audit and Python compilation. The existing
+  Android evidence applies to MQ-004. No emulator was run for this change.
+  See the [MQ-005 handover](docs/handover/2026-12-06-mq-005.md).
+- Published [implementation 206ee91](https://github.com/nexvary/Nexvary-mq/commit/206ee91d6d72c2090ca68708cd5de83eadfbe252)
+  and opened [draft PR #4](https://github.com/nexvary/Nexvary-mq/pull/4)
+  against the MQ-004 branch. See the [PR checks](https://github.com/nexvary/Nexvary-mq/pull/4/checks).

@@ -9,3 +9,14 @@ Reviewed [pierridotite/mobile-agent-testers at e21de04](https://github.com/pierr
 The repository's LICENSE and NOTICE specify MIT and credit Pierre Raffalli. Preserve both files alongside redistributed source and check each component's dependencies separately. The offline persona matrix and trace parsing are candidates for narrow reuse during the Android stage. Their CLI and persisted formats need validation before integration. Avoid adopting the complete workflow in the control plane. Broad file access, build scripts, mutable dependency references and agent credentials require isolation and review before use with uploaded apps. Treat historical prices and concurrency demonstrations as upstream observations.
 
 If a candidate cannot meet the trust boundary, use official Android SDK/Appium or Maestro interfaces for bounded deterministic tests with a Nexvary-owned adapter. Keep iOS and web on their own worker contracts.
+
+## MQ-005 budget persistence
+
+The opt-in local provider path uses Python's standard SQLite driver and a
+versioned schema. There is no existing shared storage layer. A single ledger
+file on one host supplies the required cross-connection write serialization
+and restart durability without a new dependency or service. SQLAlchemy and a
+PostgreSQL backend remain candidates when the platform needs shared
+persistence beyond this boundary. See the
+[budget contract](docs/providers/budget-contract.md) for schema setup,
+operating limits and rollback.

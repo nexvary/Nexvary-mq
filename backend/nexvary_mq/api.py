@@ -1,16 +1,20 @@
 """NEXVARY MQ control-plane API."""
 
+import os
 from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import UUID
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .budget import BudgetError, Ledger, State
+from .local_provider import LocalGateway, LocalProvider, Scenario
 from .security import SecurityConfig, Sessions
 
 VERSION = version("nexvary-mq")
@@ -35,7 +39,22 @@ class OperatorRuntimeResponse(BaseModel):
     storage: Literal["memory"] = "memory"
 
 
-def create_app(config: SecurityConfig | None = None) -> FastAPI:
+class LocalDispatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: UUID
+    scenario: Scenario = "success"
+
+
+class LocalDispatchResponse(BaseModel):
+    attempt: int
+    state: State
+    actual_cents: int | None
+
+
+def create_app(
+    config: SecurityConfig | None = None, *, local_gateway: LocalGateway | None = None,
+) -> FastAPI:
     config = config if config is not None else SecurityConfig.from_environment()
     sessions = Sessions(config)
     app = FastAPI(title="NEXVARY MQ", version=VERSION, docs_url=None, redoc_url=None)
@@ -92,6 +111,28 @@ def create_app(config: SecurityConfig | None = None) -> FastAPI:
     async def operator_runtime() -> OperatorRuntimeResponse:
         return OperatorRuntimeResponse()
 
+    if local_gateway is not None and config.local_http:
+        @app.post(
+            "/api/operator/local-provider/dispatch",
+            dependencies=[Depends(sessions.require_operator), Depends(sessions.require_origin)],
+        )
+        def local_dispatch(body: LocalDispatchRequest) -> LocalDispatchResponse:
+            try:
+                result = local_gateway.dispatch(body.request_id, body.scenario)
+            except BudgetError as exc:
+                status = {
+                    "budget_exceeded": 429,
+                    "budget_suspended": 423,
+                    "scope_invalid": 403,
+                    "attempt_conflict": 409,
+                }.get(exc.reason, 503)
+                raise HTTPException(
+                    status, {"reason": exc.reason, "limit_scope": exc.limit_scope},
+                ) from exc
+            return LocalDispatchResponse(
+                attempt=result.ordinal, state=result.receipt.state, actual_cents=result.receipt.actual,
+            )
+
     if (WEB_DIST / "index.html").is_file():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
@@ -105,4 +146,11 @@ def create_app(config: SecurityConfig | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+def app_from_environment() -> FastAPI:
+    config = SecurityConfig.from_environment()
+    local_path = os.getenv("NEXVARY_LOCAL_PROVIDER_LEDGER")
+    gateway = LocalGateway(Ledger(Path(local_path)), LocalProvider()) if local_path else None
+    return create_app(config, local_gateway=gateway)
+
+
+app = app_from_environment()
