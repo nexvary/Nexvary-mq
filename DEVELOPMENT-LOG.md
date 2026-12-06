@@ -16,3 +16,4 @@
 - Published `4d91ba6c41bcb6af1f1f49020e90a204dcd08f6c` and opened [draft PR #1](https://github.com/nexvary/Nexvary-mq/pull/1) against the governance baseline. Limited subsequent CI to pull requests to avoid duplicate runs for published PR branches.
 - Audited the 13 locked runtime distributions with pip-audit and the PyPI advisory service. No known vulnerabilities were reported. Development tooling, infrastructure and application security controls are outside that check.
 - With owner approval, initialized `main` at the Stage 0 commit and verified draft PR #1 targets `main`. The repository settings API rejected the default-branch update with HTTP 403, Resource not accessible by integration. GitHub still lists the original governance branch as default.
+- [Backend CI passed](https://github.com/nexvary/Nexvary-mq/actions/runs/47610789323) at `8b607c1`. Updated the two pinned actions to their verified Node 24 revisions after the runner reported a Node 20 deprecation.
