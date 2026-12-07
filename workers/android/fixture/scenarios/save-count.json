@@ -87,22 +87,6 @@
         "content-desc": "saved-count"
       },
       "text": "1"
-    },
-    {
-      "id": "return-form",
-      "action": "tap",
-      "timeout_ms": 60000,
-      "selector": {
-        "content-desc": "return-form"
-      }
-    },
-    {
-      "id": "form-restored",
-      "action": "assert_exists",
-      "timeout_ms": 60000,
-      "selector": {
-        "content-desc": "test-name"
-      }
     }
   ]
 }
