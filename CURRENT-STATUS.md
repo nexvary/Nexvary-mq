@@ -70,3 +70,14 @@ that commits before admission prevents a hold and send, while previously
 committed intents remain accountable. The legacy fixture can still use
 schema 1. See the [deployment runbook](docs/deployment/runbook.md#scoped-loopback-gateway)
 and [MQ-008 handover](docs/handover/2026-12-07-mq-008.md).
+
+## MQ-MODE-01 Android scenario runner
+
+The isolated worker now executes versioned deterministic Android scenarios
+against an operator-approved APK digest, app identity and assigned AVD. It
+records assertion outcomes, scoped crash observations and hashed screenshots,
+and bounds cancellation, timeouts and cleanup. The
+[operator runbook](docs/testing/android-scenarios.md) and
+[engineering handover](docs/handover/2026-12-07-mq-mode-01-android.md)
+detail operation and live evidence. FastAPI and React do not yet start
+or display these runs. MQ-SRV-02 covers the authenticated web workflow.

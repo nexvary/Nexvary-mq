@@ -82,3 +82,12 @@ controls for exclusive AVD use, guest egress and artifact retention apply.
 The pinned upstream MIT implementation was reviewed for its ADB screenshot,
 UI Automator and replay patterns. The worker uses Nexvary-owned code and
 imports no upstream source.
+
+For fixture control checks, copy `review.json` to private storage. Replace
+`steps` with a single `wait` action whose step ID is `bounded-wait`.
+Use equal `duration_ms` and `timeout_ms` values of 500 to exercise the
+deadline. For cancellation, use 30000 for both values, wait for the fixture
+activity to reach the foreground, and signal the running worker PID with
+`kill -TERM`. Check the expected exit status, report step status, successful
+cleanup and absence of the fixture package on the AVD. Use a fresh evidence
+directory for each check.

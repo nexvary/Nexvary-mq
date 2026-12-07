@@ -16,8 +16,11 @@
 
 The owner-approved requirements in [AGENTS.md](AGENTS.md) set the target.
 Deliver deterministic worker and dashboard integration and scoped gateway
-authorization before enabling provider egress. Validate local adapters and
-BYOK separately, then exercise the server installation and recovery profile.
+authorization before enabling provider egress. Verify MQ-MODE-01 on a single
+Android AVD with a known-defect fixture, then wire MQ-SRV-02 to authenticated
+device and session results. Add MQ-SRV-03 monitoring and structured findings
+after the core workflow. Validate local adapters and BYOK separately, then
+exercise the server installation and recovery profile.
 
 | Requirement | Acceptance checkpoints |
 | --- | --- |

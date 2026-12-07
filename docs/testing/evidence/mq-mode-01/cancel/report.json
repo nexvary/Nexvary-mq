@@ -1,0 +1,450 @@
+{
+  "schema": 2,
+  "status": "cancelled",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity",
+    "sha256": "0d756c658a3fb2967756fb55b05d5039f9ab06e806bf47daefa43e9eac74dc38",
+    "version_code": 2,
+    "version_name": "2.0.0"
+  },
+  "device": {
+    "type": "android_emulator",
+    "serial": "emulator-5554",
+    "avd_name": "mq-scenario",
+    "adb_server_protocol": 41,
+    "transport_id": 1,
+    "model": "Android SDK built for x86",
+    "android_release": "9",
+    "api_level": "28",
+    "abi": "x86"
+  },
+  "commands": [
+    {
+      "step": "adb_client_version",
+      "argv": [
+        "adb",
+        "version"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "devices",
+        "-l"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "target_serial",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "get-serialno"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "boot_state",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "emulator_check",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.boot.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_kernel_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "active_user",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "get-current-user"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "forward_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "forward",
+        "--list"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "reverse_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "reverse",
+        "--list"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "inspect_apk",
+      "argv": [
+        "aapt",
+        "dump",
+        "badging",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.model"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.version.release"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "existing_app",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "cmd",
+        "package",
+        "list",
+        "packages",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "install",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "install",
+        "--no-streaming",
+        "--user",
+        "0",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "installed_path",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "pm",
+        "path",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch_timestamp",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "date",
+        "+%s.%N"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "start",
+        "--user",
+        "0",
+        "-W",
+        "-n",
+        "inc.nexvary.mq.smoke/inc.nexvary.mq.smoke.MainActivity"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "failed"
+    },
+    {
+      "step": "cleanup_ui",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-17c5fc48a67046acadf7e954496d2327.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "cleanup_stop",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "force-stop",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "cleanup_uninstall",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "pm",
+        "uninstall",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    }
+  ],
+  "install": "passed",
+  "launch": "pending",
+  "crash_events": {
+    "status": "not_attempted",
+    "events": []
+  },
+  "mode": "deterministic",
+  "inference_requests": 0,
+  "scenario": {
+    "id": "cancel",
+    "sha256": "deb266903d2a09f2f558535a9ab1000cf9de238a53188622034c8dc4d4bba25a"
+  },
+  "steps": [],
+  "cleanup": {
+    "status": "passed",
+    "errors": []
+  },
+  "failure": "cancelled",
+  "duration_ms": 17561
+}

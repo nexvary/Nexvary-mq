@@ -20,3 +20,12 @@ PostgreSQL backend remain candidates when the platform needs shared
 persistence beyond this boundary. See the
 [budget contract](docs/providers/budget-contract.md) for schema setup,
 operating limits and rollback.
+
+## Deterministic Android worker
+
+The Android scenario engine shares the smoke worker's device binding, SDK
+command limits and APK verification. It validates a versioned action list
+before device access, observes only the assigned application, and records
+step results and evidence in a new private run directory. The worker has
+no inference adapter. Running the same approved APK and scenario on a clean
+device profile replays the test. See the [scenario contract](docs/testing/android-scenarios.md).

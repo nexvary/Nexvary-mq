@@ -162,3 +162,22 @@
   and opened [draft PR #7](https://github.com/nexvary/Nexvary-mq/pull/7)
   against MQ-007. See the [handover](docs/handover/2026-12-07-mq-008.md)
   and [PR checks](https://github.com/nexvary/Nexvary-mq/pull/7/checks).
+
+## 2026-12-07 — MQ-MODE-01 Android scenario runner
+
+- Inspected the MQ-008 branch at the reviewed SHA and verified seven open,
+  stacked draft PRs. Claimed the Android slice of MQ-MODE-01 on
+  `feat/mq-mode-01-android-scenarios`. GitHub still defaults to
+  `docs/stage-0-governance`. A repository administrator can set `main`
+  under the repository's default branch settings.
+- Reviewed the pinned upstream Android screen and replay scripts. Added a
+  Nexvary-owned typed scenario engine sharing the smoke worker's SDK
+  isolation, identity and digest controls. No upstream source was imported.
+- On one Android 9 AVD, verified fixture data entry, navigation, exact
+  assertions, a failed save-count assertion and matching deterministic replay.
+  Verified cancellation, timeout, cleanup and zero inference requests.
+  The [handover](docs/handover/2026-12-07-mq-mode-01-android.md) links the
+  downloaded worker reports and screenshots.
+- Passed 53 backend, 22 worker and 12 Chromium checks, and frontend type
+  checking, production build, and dependency scans. The next product task
+  is MQ-SRV-02 authenticated Android execution and results.
