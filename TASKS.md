@@ -17,7 +17,7 @@ Claim a Ready task before implementation. Update its assignee, branch, acceptanc
 
 | ID | State | Checkpoint |
 | --- | --- | --- |
-| MQ-MODE-01 | Planned | Integrate Android and web deterministic runs with evidence and zero inference calls. |
+| MQ-MODE-01 | In Progress (Android slice) | Run versioned scenarios with assertions, evidence, replay and zero inference. Web execution remains planned. |
 | MQ-MODE-02 | Planned | Verify each authorized local adapter independently, including cancellation and unavailable models. |
 | MQ-MODE-03 | Planned | Verify each BYOK adapter's isolated credential lifecycle, tariff and usage. |
 | MQ-MODE-04 | Planned | Persist authorized mode selection and verify deterministic defaults and failure behavior. |
@@ -28,3 +28,17 @@ Claim a Ready task before implementation. Update its assignee, branch, acceptanc
 | MQ-SRV-04 | Planned | Rehearse versioned upgrade and recovery on a disposable server. |
 | MQ-SRV-05 | Planned | Exercise resource caps and restore the deployment's accounting and audit records. |
 | MQ-SRV-06 | Planned | Publish acceptance results and measured hardware requirements. |
+
+### MQ-MODE-01 Android claim
+
+- Priority P0. Depends on MQ-004 worker isolation and uses the MQ-008 stack head.
+- Assigned to Codex on `feat/mq-mode-01-android-scenarios`, based on
+  `3dadfda472dd1eff2a2c3d8efbd8b7e6dbed47da` (draft PR #7).
+- Scope is a typed, bounded deterministic Android worker and a known-defect
+  Nexvary fixture. Acceptance requires real passed and failed assertions,
+  replay, evidence integrity, cancellation, timeout and zero inference.
+- Run `python3 -m unittest discover -s workers/android/tests -v` and perform
+  live verification on a disposable authorized AVD.
+- Test results and implementation commit pending. No preinstalled Android SDK
+  or KVM in the active workspace.
+- Next task is MQ-SRV-02 once the Android acceptance gate passes.

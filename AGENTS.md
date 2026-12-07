@@ -64,6 +64,16 @@ The first product is NEXVARY MQ Server Edition, a self-hosted browser-based QA p
 
 Extend ROADMAP.md, TASKS.md and FEATURE-MATRIX.md with these stable IDs and atomic testable subcriteria, preserving existing requirements and evidence. Audit the newest stacked draft PR and existing implementation first; do not recreate working code. Mark new requirements Planned unless evidence supports a stronger status. Close the deterministic worker/dashboard integration and project authorization gaps before enabling live cloud inference. Prioritize independent testable milestones, then local inference and BYOK adapters, then complete production deployment acceptance. Coordinate with active work, follow the existing task claim procedure, update ledger and handover, test and push each authorized milestone. Do not merge draft PRs or change repository visibility. Record blockers precisely and continue independent tasks. Claim completion only after the mandatory in-scope acceptance gates are satisfied; never fabricate results or equate a fixture with real provider acceptance.
 
+## Current engineering priority
+
+Codex, ChatGPT Work, Claude Code and other authorized agents share TASKS.md.
+Complete the Android slice of MQ-MODE-01 on one disposable emulator first.
+Verify a known defect, replay, cancellation, timeout and zero inference.
+Then deliver the authenticated MQ-SRV-02 workflow, followed by MQ-SRV-03
+device monitoring and structured findings and reports. Start local AI,
+authorized BYOK and production Server Edition acceptance after the core
+workflow, in dependency order. Keep completed MQ-001 through MQ-008 controls.
+
 ## Git and handover
 
 Use descriptive branches, atomic Conventional Commits and draft PRs. Never merge to the default branch without explicit owner approval. Never force push, rewrite history, expose secrets, disable controls to pass tests, fabricate results, or modify unrelated repositories. SemVer applies to public releases. Record change notes under Unreleased and retain migration and rollback instructions. Before handoff update TASKS.md, CURRENT-STATUS.md, DEVELOPMENT-LOG.md and docs/handover/. Add tested revisions, verification commands, commit and PR references and unresolved decisions. Push verified work when authorized. Completion requires acceptance evidence and documentation, with owner review before merge.
