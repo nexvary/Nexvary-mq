@@ -254,6 +254,11 @@ class Ledger:
         if granted is None:
             raise BudgetError("access_denied")
 
+    def authorize_scope(self, access: GatewayAccess) -> None:
+        """Admit an operation against the same project and QA session grants."""
+        with self._transaction((SCOPED_SCHEMA,)) as db:
+            self._require_access(db, access)
+
     def admit(self, attempt: Attempt, access: GatewayAccess) -> tuple[bool, Receipt]:
         """Order authorization, reservation and intent atomically with revocation."""
         if access.scope != attempt.scope:

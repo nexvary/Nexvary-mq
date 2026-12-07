@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, Literal
@@ -14,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .android_api import AndroidGateway, android_routes
+from .gateway_access import private_ledger
 from .budget import IDENTIFIER_PATTERN, BudgetError, GatewayAccess, Ledger, Scope, State
 from .http_fixture_provider import LoopbackFixtureProvider
 from .local_provider import LocalGateway, LocalProvider, Scenario
@@ -38,7 +41,7 @@ class RuntimeResponse(BaseModel):
 
 
 class SessionResponse(BaseModel):
-    role: Literal["operator"] = "operator"
+    role: Literal["operator", "android"] = "operator"
 
 
 class OperatorRuntimeResponse(BaseModel):
@@ -77,9 +80,11 @@ def gateway_error(error: BudgetError, access: GatewayAccess | None = None) -> HT
 
 def create_app(
     config: SecurityConfig | None = None, *, local_gateway: LocalGateway | None = None,
+    android_gateway: AndroidGateway | None = None,
 ) -> FastAPI:
     config = config if config is not None else SecurityConfig.from_environment()
     sessions = Sessions(config)
+    android_enabled = android_gateway is not None and config.local_http and bool(config.gateway_digests)
     app = FastAPI(title="NEXVARY MQ", version=VERSION, docs_url=None, redoc_url=None)
     if config.origin:
         host = urlsplit(config.origin).hostname
@@ -110,15 +115,18 @@ def create_app(
     @app.get("/api/runtime", response_model=RuntimeResponse)
     async def runtime() -> RuntimeResponse:
         return RuntimeResponse(
-            version=VERSION, operator_access="configured" if config.token_digest else "unavailable"
+            version=VERSION, operator_access="configured" if config.token_digest or android_enabled else "unavailable"
         )
 
     @app.post("/api/session", status_code=204)
     async def login(request: Request, response: Response) -> None:
         sessions.login(request, response)
 
-    @app.get("/api/session", dependencies=[Depends(sessions.require_operator)])
-    async def session() -> SessionResponse:
+    @app.get("/api/session")
+    async def session(request: Request) -> SessionResponse:
+        if android_enabled:
+            return SessionResponse(role=sessions.session_role(request))
+        await sessions.require_operator(request)
         return SessionResponse()
 
     @app.delete("/api/session", status_code=204)
@@ -133,6 +141,9 @@ def create_app(
     @app.get("/api/operator/runtime", dependencies=[Depends(sessions.require_operator)])
     async def operator_runtime() -> OperatorRuntimeResponse:
         return OperatorRuntimeResponse()
+
+    if android_enabled:
+        app.include_router(android_routes(android_gateway, sessions))
 
     if local_gateway is not None and config.local_http and config.gateway_digests:
         def scoped_access(
@@ -193,9 +204,24 @@ def create_app(
 
 def app_from_environment() -> FastAPI:
     config = SecurityConfig.from_environment()
+    android_gateway = None
+    android_socket = os.getenv("NEXVARY_ANDROID_SOCKET")
+    if android_socket:
+        project_id = os.getenv("NEXVARY_ANDROID_PROJECT", "")
+        session_id = os.getenv("NEXVARY_ANDROID_SESSION", "")
+        ledger = os.getenv("NEXVARY_ANDROID_ACCESS_LEDGER", "")
+        if (
+            not config.local_http or not config.gateway_digests or not ledger
+            or not Path(android_socket).is_absolute()
+            or not all(re.fullmatch(IDENTIFIER_PATTERN, scope) for scope in (project_id, session_id))
+        ):
+            raise ValueError("Configure the private Android socket and named loopback project/session access.")
+        android_gateway = AndroidGateway(
+            Path(android_socket), Ledger(private_ledger(Path(ledger))), Scope(project_id, session_id),
+        )
     local_path = os.getenv("NEXVARY_LOCAL_PROVIDER_LEDGER")
     if not config.local_http or not local_path:
-        return create_app(config)
+        return create_app(config, android_gateway=android_gateway)
 
     primary_port = os.getenv("NEXVARY_LOCAL_PROVIDER_HTTP_PORT")
     fallback_port = os.getenv("NEXVARY_LOCAL_PROVIDER_FALLBACK_HTTP_PORT")
@@ -209,7 +235,7 @@ def app_from_environment() -> FastAPI:
         else LocalProvider()
     )
     gateway = LocalGateway(Ledger(Path(local_path)), provider)
-    return create_app(config, local_gateway=gateway)
+    return create_app(config, local_gateway=gateway, android_gateway=android_gateway)
 
 
 app = app_from_environment()

@@ -55,8 +55,8 @@ h2 { font-size: 1.13rem; }
 h3 { font-size: 1rem; }
 svg { flex: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.skip { position: fixed; inset-block-start: .5rem; inset-inline-start: .5rem; transform: translateY(-150%); z-index: 5; background: var(--surface); padding: .65rem; }
-.skip:focus { transform: none; }
+.skip { position: fixed; inset-block-start: .5rem; inset-inline-start: .5rem; transform: translateY(-150%); opacity: 0; pointer-events: none; z-index: 5; background: var(--surface); padding: .65rem; }
+.skip:focus { transform: none; opacity: 1; pointer-events: auto; }
 .app { min-height: 100vh; display: grid; grid-template-columns: 238px minmax(0, 1fr); }
 .rail { background: var(--rail); border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
 .brand { display: flex; align-items: center; gap: .7rem; min-height: 72px; padding-inline: 1rem; font-size: .97rem; font-weight: 750; text-decoration: none; color: var(--ink); }
@@ -138,3 +138,17 @@ dd { margin: 0; color: var(--muted); }
   dl > div { grid-template-columns: 1fr; gap: .35rem; }
 }
 .company-seal { flex: none; object-fit: contain; }
+
+.android-runs { margin-block-start: 1rem; }
+.android-profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; margin-block-end: .85rem; }
+.android-profile > div { display: block; padding: .5rem 0; }
+.android-profile dt { margin-block-end: .3rem; }
+.android-profile dd { margin: 0; overflow-wrap: anywhere; }
+.android-start { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+.android-start label { display: grid; gap: .3rem; }
+.android-history { padding-inline-start: 0; list-style: none; }
+.android-history li { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: .5rem; }
+.android-steps { padding-inline-start: 1.4rem; }
+.android-steps li { margin-block: .5rem; overflow-wrap: anywhere; }
+.android-steps img { display: block; max-inline-size: min(100%, 24rem); block-size: auto; }
+.android-exports { display: flex; flex-wrap: wrap; gap: .5rem; }

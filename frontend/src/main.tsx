@@ -15,6 +15,7 @@ import { Mail24Color } from "@fluentui/react-icons/headless/svg/mail";
 import { Phone24Color } from "@fluentui/react-icons/headless/svg/phone";
 import { Settings24Color } from "@fluentui/react-icons/headless/svg/settings";
 import { Shield24Color } from "@fluentui/react-icons/headless/svg/shield";
+import { AndroidRuns } from "./android";
 import { ApiError, getRuntime, request } from "./api";
 import type { Runtime } from "./api";
 import { ar } from "./ar";
@@ -33,7 +34,14 @@ type Copy = Record<keyof typeof en, string>;
 type Language = "en" | "ar";
 type Theme = "light" | "dark" | "system";
 type Connection = { state: "loading" | "failed" } | { state: "ready"; value: Runtime; checked: Date };
-type Session = "checking" | "guest" | "operator" | "error";
+type Session = "checking" | "guest" | "operator" | "android" | "error";
+
+async function sessionRole(): Promise<"operator" | "android"> {
+  const response = await request("/api/session");
+  const { role } = await response.json();
+  if (role !== "operator" && role !== "android") throw new Error("Invalid session role");
+  return role;
+}
 
 const pages = [
   { path: "/", key: "dashboard", Icon: Board24Color },
@@ -106,8 +114,7 @@ function App() {
       return;
     }
     try {
-      await request("/api/session");
-      setSession("operator");
+      setSession(await sessionRole());
     } catch (error) {
       setSession(error instanceof ApiError && error.status === 401 ? "guest" : "error");
     }
@@ -162,6 +169,10 @@ function Heading({ title, intro }: { title: string; intro: string }) {
 function Dashboard({ t, connection, session, refresh, language }: {
   t: Copy; connection: Connection; session: Session; refresh: () => void; language: Language;
 }) {
+  if (session === "android") return <>
+    <Heading title={t.overview} intro={t.dashboardIntro} />
+    <AndroidRuns t={t} language={language} />
+  </>;
   const access = connection.state !== "ready" ? t.unknown :
     connection.value.operator_access === "unavailable" ? t.notConfigured :
       session === "operator" ? t.signedIn : t.configured;
@@ -194,6 +205,7 @@ function Settings({ t, language, setLanguage, theme, setTheme, connection, sessi
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<"invalid" | "limited" | "requestError">();
   const configured = connection.state === "ready" && connection.value.operator_access === "configured";
+  const signedIn = session === "operator" || session === "android";
 
   async function changeSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -203,12 +215,12 @@ function Settings({ t, language, setLanguage, theme, setTheme, connection, sessi
     setPending(true);
     setError(undefined);
     try {
-      if (session === "operator") {
+      if (signedIn) {
         await request("/api/session", { method: "DELETE" });
         setSession("guest");
       } else {
         await request("/api/session", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-        setSession("operator");
+        setSession(await sessionRole());
       }
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 401 ? "invalid" :
@@ -236,12 +248,12 @@ function Settings({ t, language, setLanguage, theme, setTheme, connection, sessi
         {connection.state === "loading" || session === "checking" ? <p>{t.checkingSession}</p> :
           connection.state === "failed" ? <p>{t.accessUnknown}</p> :
             !configured ? <p>{t.accessUnavailable}</p> :
-              session === "operator" ? <p><Badge tone="good">{t.signedIn}</Badge></p> : <p>{t.accountHelp}</p>}
+              signedIn ? <p><Badge tone="good">{t.signedIn}</Badge></p> : <p>{t.accountHelp}</p>}
       </div>
       {configured && session !== "checking" && <form onSubmit={changeSession}>
-        {session !== "operator" && <label>{t.token}<input name="token" type="password" autoComplete="current-password" dir="ltr" required maxLength={128} /></label>}
+        {!signedIn && <label>{t.token}<input name="token" type="password" autoComplete="current-password" dir="ltr" required maxLength={128} /></label>}
         <button className="primary" disabled={pending}>
-          {session === "operator" ? (pending ? t.signingOut : t.signOut) : (pending ? t.signingIn : t.signIn)}
+          {signedIn ? (pending ? t.signingOut : t.signOut) : (pending ? t.signingIn : t.signIn)}
         </button>
         {error && <p className="notice" role="alert">{t[error]}</p>}
       </form>}
@@ -289,8 +301,8 @@ function System({ t, connection, session }: { t: Copy; connection: Connection; s
         <div><dt>{t.version}</dt><dd><bdi>{connection.state === "ready" ? connection.value.version : t.unavailable}</bdi></dd></div>
         <div><dt>{t.apiStatus}</dt><dd><Status connection={connection} t={t} /></dd></div>
         <div><dt>{t.architecture}</dt><dd>{t.architectureValue}</dd></div>
-        <div><dt>{t.implemented}</dt><dd>{t.implementedValue}</dd></div>
-        <div><dt>{t.limitations}</dt><dd>{t.limitationsValue}</dd></div>
+        <div><dt>{t.implemented}</dt><dd>{session === "android" ? t.androidSystemFeatures : t.implementedValue}</dd></div>
+        <div><dt>{t.limitations}</dt><dd>{session === "android" ? t.androidSystemLimits : t.limitationsValue}</dd></div>
         <div><dt>{t.sessionStorage}</dt><dd aria-live="polite">{
           connection.state === "failed" ? t.unavailable :
             session === "operator" ? storageLabel[storage] :

@@ -39,6 +39,11 @@
       "text": "Nexvary QA"
     },
     {
+      "id": "dismiss-keyboard",
+      "action": "back",
+      "timeout_ms": 60000
+    },
+    {
       "id": "open-review",
       "action": "tap",
       "timeout_ms": 60000,

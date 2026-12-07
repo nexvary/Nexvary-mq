@@ -159,6 +159,12 @@ class Sessions:
         session = self.sessions.get(self.digest(key))
         return session if session is not None and session.expires > monotonic() else None
 
+    def session_role(self, request: Request) -> str:
+        session = self._session(request)
+        if session is None:
+            raise HTTPException(401, "Operator session required")
+        return "android" if session.principal is not None else "operator"
+
     async def require_operator(self, request: Request) -> None:
         session = self._session(request)
         if session is None or session.principal is not None:
