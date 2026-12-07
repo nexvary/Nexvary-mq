@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "review",
+  "application": {
+    "package": "inc.nexvary.mq.smoke",
+    "version_code": 2
+  },
+  "device": {
+    "min_api": 28,
+    "max_api": 35
+  },
+  "preconditions": [
+    "fresh_install",
+    "launcher_foreground"
+  ],
+  "timeout_ms": 300000,
+  "evidence": "assertions",
+  "cleanup": [
+    "uninstall"
+  ],
+  "steps": [
+    {
+      "id": "form",
+      "action": "assert_foreground",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "focus-name",
+      "action": "tap",
+      "timeout_ms": 60000,
+      "selector": {
+        "content-desc": "test-name"
+      }
+    },
+    {
+      "id": "type-name",
+      "action": "input_text",
+      "timeout_ms": 60000,
+      "text": "Nexvary QA"
+    },
+    {
+      "id": "open-review",
+      "action": "tap",
+      "timeout_ms": 60000,
+      "selector": {
+        "content-desc": "open-review"
+      }
+    },
+    {
+      "id": "review-transition",
+      "action": "assert_transition",
+      "timeout_ms": 60000,
+      "selector": {
+        "content-desc": "review-name"
+      }
+    },
+    {
+      "id": "name-in-review",
+      "action": "assert_text",
+      "timeout_ms": 60000,
+      "selector": {
+        "content-desc": "review-name"
+      },
+      "text": "Nexvary QA"
+    }
+  ]
+}

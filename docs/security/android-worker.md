@@ -46,3 +46,16 @@ already been accepted by the guest when a client times out. Treat that AVD
 as touched and use clean state for a retry. Host roles control evidence
 retention and access. Inspect screenshots and metadata for sensitive content
 before publishing and retain raw private artifacts under the project's policy.
+
+## Deterministic scenario extension
+
+The [scenario operator CLI](../testing/android-scenarios.md) inherits this
+worker's target binding, install and artifact controls. Its strict scenario
+parser accepts fixed actions, validates coordinates against captured
+dimensions and rejects guest shell metacharacters in text entry. Guest UI
+XML is bounded and structural, and app-generated observations never supply
+an SDK command. The worker only saves screenshots when the target package
+is in the foreground before and after capture. Raw screenshots remain
+private by default. Cancellation and deadlines stop the local subprocess
+group. A separately bounded cleanup attempts force-stop and uninstall only
+after verified fresh-install preconditions and an install attempt.

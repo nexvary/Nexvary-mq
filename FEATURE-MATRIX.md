@@ -20,7 +20,7 @@
 
 | Requirement | State | Acceptance checkpoints |
 | --- | --- | --- |
-| MQ-MODE-01 | Planned | Deterministic Android and web runs, meaningful assertions and zero inference calls. |
+| MQ-MODE-01 | Android 9 CLI slice verified | [Real assertion, defect, replay, cancellation and timeout evidence](docs/handover/2026-12-07-mq-mode-01-android.md). Web execution remains planned. |
 | MQ-MODE-02 | Planned | Real Ollama and LM Studio requests, capability checks and failure isolation. |
 | MQ-MODE-03 | Planned | Scoped BYOK, verified pricing and authorized adapter evidence for each provider. |
 | MQ-MODE-04 | Planned | Deterministic default, explicit mode selection, reports and no silent fallback. |

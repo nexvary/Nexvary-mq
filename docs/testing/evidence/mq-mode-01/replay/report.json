@@ -1,0 +1,1729 @@
+{
+  "schema": 2,
+  "status": "failed",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity",
+    "sha256": "0d756c658a3fb2967756fb55b05d5039f9ab06e806bf47daefa43e9eac74dc38",
+    "version_code": 2,
+    "version_name": "2.0.0"
+  },
+  "device": {
+    "type": "android_emulator",
+    "serial": "emulator-5554",
+    "avd_name": "mq-scenario",
+    "adb_server_protocol": 41,
+    "transport_id": 1,
+    "model": "Android SDK built for x86",
+    "android_release": "9",
+    "api_level": "28",
+    "abi": "x86"
+  },
+  "commands": [
+    {
+      "step": "adb_client_version",
+      "argv": [
+        "adb",
+        "version"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "devices",
+        "-l"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "target_serial",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "get-serialno"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "boot_state",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "emulator_check",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.boot.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "avd_kernel_identity",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.kernel.qemu.avd_name"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "active_user",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "get-current-user"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "forward_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "forward",
+        "--list"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "reverse_inventory",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "reverse",
+        "--list"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "inspect_apk",
+      "argv": [
+        "aapt",
+        "dump",
+        "badging",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.model"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.version.release"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "device_property",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "existing_app",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "cmd",
+        "package",
+        "list",
+        "packages",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "install",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "install",
+        "--no-streaming",
+        "--user",
+        "0",
+        "<apk>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "installed_path",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "pm",
+        "path",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch_timestamp",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "date",
+        "+%s.%N"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "launch",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "start",
+        "--user",
+        "0",
+        "-W",
+        "-n",
+        "inc.nexvary.mq.smoke/inc.nexvary.mq.smoke.MainActivity"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "tap",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "input",
+        "tap",
+        "240",
+        "101"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "input_text",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "input",
+        "text",
+        "<redacted>"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "tap",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "input",
+        "tap",
+        "240",
+        "148"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "tap",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "input",
+        "tap",
+        "240",
+        "102"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_dump",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_read",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "cat",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "uiautomator_remove",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "crash_events",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "logcat",
+        "-b",
+        "events",
+        "-d",
+        "-v",
+        "epoch",
+        "-t",
+        "1024",
+        "am_crash:I",
+        "am_anr:I",
+        "*:S"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "capture",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "foreground",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "cleanup_ui",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "rm",
+        "-f",
+        "/data/local/tmp/mq-238f9183cafa4e399c83c97e920b9b3b.xml"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "cleanup_stop",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "am",
+        "force-stop",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "step": "cleanup_uninstall",
+      "argv": [
+        "adb",
+        "-H",
+        "127.0.0.1",
+        "-P",
+        "5038",
+        "-t",
+        "1",
+        "shell",
+        "pm",
+        "uninstall",
+        "--user",
+        "0",
+        "inc.nexvary.mq.smoke"
+      ],
+      "status": "ok",
+      "exit_code": 0
+    }
+  ],
+  "install": "passed",
+  "launch": "passed",
+  "crash_events": {
+    "status": "collected",
+    "events": []
+  },
+  "mode": "deterministic",
+  "inference_requests": 0,
+  "scenario": {
+    "id": "save-count",
+    "sha256": "8d76f566545a4685b9a9e59f9e3a177b07e245bf6253e945156bf7bbeed0a076"
+  },
+  "steps": [
+    {
+      "id": "form",
+      "action": "assert_foreground",
+      "status": "passed",
+      "screenshot": {
+        "path": "step-01.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "dee4b46b7c9621f62b1745050adc6924b54d63dc8be7eab4494c0e5d0b1acc76"
+      },
+      "duration_ms": 2163
+    },
+    {
+      "id": "focus-name",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 8984
+    },
+    {
+      "id": "type-name",
+      "action": "input_text",
+      "status": "passed",
+      "duration_ms": 3979
+    },
+    {
+      "id": "open-review",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 8862
+    },
+    {
+      "id": "review-transition",
+      "action": "assert_transition",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-05.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "7d858b00c492ccc7efbc8ef4ce7c9e16966bc3dc4ecf78ae2a5e91ba3867a8e5"
+      },
+      "duration_ms": 6413
+    },
+    {
+      "id": "name-in-review",
+      "action": "assert_text",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-06.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "7d858b00c492ccc7efbc8ef4ce7c9e16966bc3dc4ecf78ae2a5e91ba3867a8e5"
+      },
+      "duration_ms": 8970
+    },
+    {
+      "id": "save-once",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 11410
+    },
+    {
+      "id": "receipt-transition",
+      "action": "assert_transition",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-08.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "554ed3a034f2e4805baf96a4c8c063096a605894ea149a3b45e1a6e62ce7f4af"
+      },
+      "duration_ms": 5985
+    },
+    {
+      "id": "one-save-counts-once",
+      "action": "assert_text",
+      "status": "failed",
+      "matched_elements": 1,
+      "failure": "unexpected_text",
+      "screenshot": {
+        "path": "step-09.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "554ed3a034f2e4805baf96a4c8c063096a605894ea149a3b45e1a6e62ce7f4af"
+      },
+      "duration_ms": 5306
+    }
+  ],
+  "cleanup": {
+    "status": "passed",
+    "errors": []
+  },
+  "duration_ms": 78368
+}

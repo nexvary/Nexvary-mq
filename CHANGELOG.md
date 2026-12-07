@@ -13,3 +13,4 @@
 - Verified the provider dispatch gateway against loopback HTTP fixtures using durable reservation, replay and failure-path checks.
 - Added an offline gateway deployment rehearsal with isolated fixture credentials and a consistent SQLite backup and restore check.
 - Added named loopback gateway identities, persistent project membership and QA session grants, transactional revocation, and protected receipt lookup.
+- Added an isolated deterministic Android scenario runner with validated actions, assertions, cancellation, deadlines and evidence hashes.

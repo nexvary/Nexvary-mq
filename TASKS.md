@@ -13,18 +13,40 @@ Claim a Ready task before implementation. Update its assignee, branch, acceptanc
 | MQ-007 | P1 | MQ-006 | Codex | Verified | Rehearse offline gateway isolation and consistent SQLite recovery, and document first-provider deployment gates | Both Docker rehearsal phases passed. 45 backend, 14 worker and 12 Chromium checks passed. See [redacted results](docs/handover/2026-12-06-mq-007.md). | [3076f78](https://github.com/nexvary/Nexvary-mq/commit/3076f788c56acb395e003e246061e1481ad0a251), [Draft PR #6](https://github.com/nexvary/Nexvary-mq/pull/6) | Intended deployment acceptance, multi-scope authorization and explicit owner approval |
 | MQ-008 | P1 | MQ-007 | Codex | Verified | Require durable project membership and QA session grants before gateway admission or receipt access | 53 backend, 14 Android worker and 12 Chromium checks passed. All 8 scoped checks passed again without networking. See [handover](docs/handover/2026-12-07-mq-008.md). | [47d9749](https://github.com/nexvary/Nexvary-mq/commit/47d97495770f299bc037cce0490db39e17eefda1), [Draft PR #7](https://github.com/nexvary/Nexvary-mq/pull/7) | Intended deployment verification and explicit owner approval |
 
-## Planned requirement checkpoints
+## Product requirement checkpoints
 
-| ID | State | Checkpoint |
-| --- | --- | --- |
-| MQ-MODE-01 | Planned | Integrate Android and web deterministic runs with evidence and zero inference calls. |
-| MQ-MODE-02 | Planned | Verify each authorized local adapter independently, including cancellation and unavailable models. |
-| MQ-MODE-03 | Planned | Verify each BYOK adapter's isolated credential lifecycle, tariff and usage. |
-| MQ-MODE-04 | Planned | Persist authorized mode selection and verify deterministic defaults and failure behavior. |
-| MQ-MODE-05 | Planned | Verify typed assistive outputs against known defects and evidence. |
-| MQ-SRV-01 | Planned | Rehearse secure installation and preflight on Ubuntu 24.04. |
-| MQ-SRV-02 | Planned | Wire the bilingual dashboard to real project, worker and run state. |
-| MQ-SRV-03 | Planned | Verify worker leases, reconnect, cancellation and evidence isolation. |
-| MQ-SRV-04 | Planned | Rehearse versioned upgrade and recovery on a disposable server. |
-| MQ-SRV-05 | Planned | Exercise resource caps and restore the deployment's accounting and audit records. |
-| MQ-SRV-06 | Planned | Publish acceptance results and measured hardware requirements. |
+Planned checkpoints are unassigned and have no branch, verification commands,
+results or commit until claimed. Record those fields in the claim.
+
+| ID | Priority | Depends on | State | Checkpoint |
+| --- | --- | --- | --- | --- |
+| MQ-MODE-01 | P0 | MQ-004, MQ-008 stack | Verified (Android CLI slice) | Run versioned scenarios with assertions, evidence, replay and zero inference. Web execution remains planned. |
+| MQ-MODE-02 | P1 | MQ-MODE-01, MQ-SRV-02 | Planned | Verify each authorized local adapter independently, including cancellation and unavailable models. |
+| MQ-MODE-03 | P1 | MQ-008, MQ-MODE-04, first-provider approval | Planned | Verify each BYOK adapter's isolated credential lifecycle, tariff and usage. |
+| MQ-MODE-04 | P1 | MQ-MODE-01, MQ-SRV-02 | Planned | Persist authorized mode selection and verify deterministic defaults and failure behavior. |
+| MQ-MODE-05 | P1 | MQ-MODE-01, verified authorized AI adapter | Planned | Verify typed assistive outputs against known defects and evidence. |
+| MQ-SRV-01 | P1 | MQ-SRV-02, MQ-SRV-03 | Planned | Rehearse secure installation and preflight on Ubuntu 24.04. |
+| MQ-SRV-02 | P0 | MQ-MODE-01 Android slice | Planned | Wire the bilingual dashboard to real project, worker and run state. |
+| MQ-SRV-03 | P1 | MQ-SRV-02 core workflow | Planned | Verify worker leases, reconnect, cancellation and evidence isolation. |
+| MQ-SRV-04 | P1 | MQ-SRV-01 | Planned | Rehearse versioned upgrade and recovery on a disposable server. |
+| MQ-SRV-05 | P1 | MQ-SRV-01, MQ-SRV-03 | Planned | Exercise resource caps and restore the deployment's accounting and audit records. |
+| MQ-SRV-06 | P1 | MQ-SRV-01 through MQ-SRV-05 | Planned | Publish acceptance results and measured hardware requirements. |
+
+### MQ-MODE-01 Android claim
+
+- Priority P0. Depends on MQ-004 worker isolation and uses the MQ-008 stack head.
+- Assigned to Codex on `feat/mq-mode-01-android-scenarios`, based on
+  `3dadfda472dd1eff2a2c3d8efbd8b7e6dbed47da` (draft PR #7).
+- Scope is a typed, bounded deterministic Android worker and a known-defect
+  Nexvary fixture. Acceptance requires real passed and failed assertions,
+  replay, evidence integrity, cancellation, timeout and zero inference.
+- Run `python3 -m unittest discover -s workers/android/tests -v` and perform
+  live verification on a disposable authorized AVD.
+- Verified Android 9 review, controlled defect and replay, timeout,
+  cancellation, successful cleanup, 13 screenshot checksums and zero
+  inference requests. The local suites passed 53 backend, 22 worker and 12
+  Chromium checks. [Commands and evidence](docs/handover/2026-12-07-mq-mode-01-android.md).
+- Implementation [dde56a1](https://github.com/nexvary/Nexvary-mq/commit/dde56a1),
+  fixture scenario [64881da](https://github.com/nexvary/Nexvary-mq/commit/64881da).
+- Android 15 compatibility and the separate deterministic web worker remain
+  unverified. Next task is MQ-SRV-02 authenticated web execution.
