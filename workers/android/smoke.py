@@ -36,7 +36,7 @@ def matches_activity(actual, expected):
     return f"{package}/{activity}" == expected
 
 
-def foreground_activity(output, component):
+def foreground_activity(output, component, *, package_only=False):
     for label in ("topResumedActivity", "mResumedActivity", "ResumedActivity"):
         records = re.findall(
             rf"^[ \t]*{label}[ \t]*[:=][ \t]*(.*)$", output, re.MULTILINE
@@ -46,6 +46,8 @@ def foreground_activity(output, component):
             if len(records) != 1:
                 return False
             match = re.search(rf"\bu0\s+({PACKAGE}/{ACTIVITY})(?=[\s}}])", records[0])
+            if match and package_only:
+                return match[1].split("/", 1)[0] == component.split("/", 1)[0]
             return bool(match and matches_activity(match[1], component))
     return False
 
@@ -90,7 +92,7 @@ def png_size(data):
 
 
 class Commands:
-    def __init__(self, home, report):
+    def __init__(self, home, report, control=None):
         self.environment = {
             "HOME": str(home),
             "ANDROID_USER_HOME": str(home),
@@ -99,12 +101,15 @@ class Commands:
             "ADB_MDNS_AUTO_CONNECT": "0",
         }
         self.report = report
+        self.control = control
 
     def run(self, name, argv, *, timeout=15, limit=2 * 1024 * 1024, record=None):
         result = {"step": name, "argv": record if record is not None else argv, "status": "failed"}
         self.report["commands"].append(result)
         deadline = time.monotonic() + timeout
         output = bytearray()
+        if self.control:
+            self.control()
         try:
             with subprocess.Popen(
                 argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -113,17 +118,27 @@ class Commands:
             ) as process, selectors.DefaultSelector() as selector:
                 try:
                     selector.register(process.stdout, selectors.EVENT_READ)
-                    while selector.select(max(0, deadline - time.monotonic())):
-                        if time.monotonic() >= deadline:
+                    while True:
+                        if self.control:
+                            self.control()
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
                             raise subprocess.TimeoutExpired(argv, timeout)
+                        if not selector.select(min(remaining, 0.1) if self.control else remaining):
+                            continue
                         chunk = os.read(process.stdout.fileno(), 65536)
                         if not chunk:
                             break
                         output.extend(chunk)
                         if len(output) > limit:
                             raise SmokeError(f"{name}_output_limit")
-                    else:
-                        raise subprocess.TimeoutExpired(argv, timeout)
+                    if self.control:
+                        while process.poll() is None:
+                            self.control()
+                            remaining = deadline - time.monotonic()
+                            if remaining <= 0:
+                                raise subprocess.TimeoutExpired(argv, timeout)
+                            time.sleep(min(remaining, 0.05))
                     result["exit_code"] = process.wait(timeout=max(0, deadline - time.monotonic()))
                 except BaseException:
                     try:
@@ -191,7 +206,7 @@ def stage_apk(source_path, staged_path):
     return digest.hexdigest()
 
 
-def smoke(args, commands, report):
+def prepare_device(args, commands, report):
     staged_apk = Path(commands.environment["HOME"]) / "target.apk"
     endpoint = ["-H", ADB_HOST, "-P", str(args.adb_port)]
 
@@ -222,10 +237,11 @@ def smoke(args, commands, report):
     target = [*endpoint, "-t", transport_ids[0]]
     report["device"]["transport_id"] = int(transport_ids[0])
 
-    def adb(step, *arguments, **options):
+    def adb(step, *arguments, record_arguments=None, **options):
+        recorded = arguments if record_arguments is None else record_arguments
         return commands.run(
             step, [str(args.adb), *target, *arguments],
-            record=["adb", *target, *("<apk>" if arg == str(staged_apk) else arg for arg in arguments)],
+            record=["adb", *target, *("<apk>" if arg == str(staged_apk) else arg for arg in recorded)],
             **options,
         )
 
@@ -247,6 +263,10 @@ def smoke(args, commands, report):
     if adb("reverse_inventory", "reverse", "--list").strip():
         raise SmokeError("adb_reverse_present")
 
+    return adb, staged_apk
+
+
+def inspect_apk(args, commands, report, staged_apk):
     digest = stage_apk(args.apk, staged_apk)
     if digest != args.apk_sha256:
         raise SmokeError("apk_digest_mismatch")
@@ -256,13 +276,16 @@ def smoke(args, commands, report):
         "inspect_apk", [str(args.aapt), "dump", "badging", str(staged_apk)],
         record=["aapt", "dump", "badging", "<apk>"],
     ).decode(errors="replace")
-    package = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^'\r\n]*)'", badging, re.M)
+    package = re.search(r"^package: name='([^']+)' versionCode='([0-9]{1,10})' versionName='([^'\r\n]*)'", badging, re.M)
     launchable = re.search(r"^launchable-activity: name='([^']+)'", badging, re.M)
     if not package or package[1] != args.package or not launchable or launchable[1] != args.activity:
         raise SmokeError("apk_identity_mismatch")
     version = package[3] if re.fullmatch(r"[a-zA-Z0-9._+ -]{1,60}", package[3]) else "[redacted]"
     report["app"].update(version_code=int(package[2]), version_name=version)
 
+
+
+def device_properties(adb, report):
     properties = {
         "model": "ro.product.model",
         "android_release": "ro.build.version.release",
@@ -275,9 +298,14 @@ def smoke(args, commands, report):
             raise SmokeError(f"invalid_device_{key}")
         report["device"][key] = value
 
+
+
+def install_apk(args, adb, staged_apk, report, *, on_attempt=None):
     existing = adb("existing_app", "shell", "cmd", "package", "list", "packages", "--user", "0", args.package)
     if f"package:{args.package}".encode() in existing.splitlines():
         raise SmokeError("app_already_installed")
+    if on_attempt:
+        on_attempt()
     installed = adb("install", "install", "--no-streaming", "--user", "0", str(staged_apk), timeout=60)
     if b"Success" not in installed.splitlines():
         raise SmokeError("install_not_confirmed")
@@ -285,11 +313,30 @@ def smoke(args, commands, report):
         raise SmokeError("package_not_found_after_install")
     report["install"] = "passed"
 
+
+
+def device_timestamp(adb):
     timestamp = adb("launch_timestamp", "shell", "date", "+%s.%N").strip()
     match = re.fullmatch(rb"(\d{10})\.(\d{9})", timestamp)
     if not match:
         raise SmokeError("invalid_device_clock")
-    since_ns = int(match[1]) * 1_000_000_000 + int(match[2])
+    return int(match[1]) * 1_000_000_000 + int(match[2])
+
+
+def collect_crashes(adb, since_ns, package):
+    log = adb(
+        "crash_events", "logcat", "-b", "events", "-d", "-v", "epoch",
+        "-t", "1024", "am_crash:I", "am_anr:I", "*:S",
+    )
+    return crash_events(log.decode(errors="replace"), since_ns, package)
+
+
+def smoke(args, commands, report):
+    adb, staged_apk = prepare_device(args, commands, report)
+    inspect_apk(args, commands, report, staged_apk)
+    device_properties(adb, report)
+    install_apk(args, adb, staged_apk, report)
+    since_ns = device_timestamp(adb)
     component = f"{args.package}/{args.activity}"
     screenshot = None
     try:
@@ -313,13 +360,9 @@ def smoke(args, commands, report):
         report["launch"] = "passed"
     finally:
         try:
-            log = adb(
-                "crash_events", "logcat", "-b", "events", "-d", "-v", "epoch",
-                "-t", "1024", "am_crash:I", "am_anr:I", "*:S",
-            )
             report["crash_events"] = {
                 "status": "collected",
-                "events": crash_events(log.decode(errors="replace"), since_ns, args.package),
+                "events": collect_crashes(adb, since_ns, args.package),
             }
         except SmokeError:
             report["crash_events"] = {"status": "unavailable", "events": []}
@@ -333,8 +376,7 @@ def smoke(args, commands, report):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_worker_arguments(parser):
     parser.add_argument("--adb", type=Path, required=True)
     parser.add_argument("--aapt", type=Path, required=True)
     parser.add_argument("--adb-port", type=int, required=True, help="dedicated loopback ADB server port")
@@ -345,7 +387,9 @@ def main():
     parser.add_argument("--package", required=True)
     parser.add_argument("--activity", required=True, help="fully qualified launcher activity")
     parser.add_argument("--evidence", type=Path, required=True, help="new private directory")
-    args = parser.parse_args()
+
+
+def validate_worker_arguments(parser, args):
     if not re.fullmatch(r"emulator-[0-9]{4,5}", args.serial):
         parser.error("provide a local emulator serial")
     if not 1024 <= args.adb_port <= 65535 or args.adb_port == 5037:
@@ -363,6 +407,9 @@ def main():
         setattr(args, name, path)
     args.apk = args.apk.absolute()
     args.evidence = args.evidence.absolute()
+
+
+def create_evidence_directory(parser, args):
     os.umask(0o077)
     try:
         parent = args.evidence.parent.lstat()
@@ -372,7 +419,10 @@ def main():
     except OSError:
         parser.error("--evidence must be a new directory under an existing writable directory")
 
-    report = {
+
+
+def worker_report(args):
+    return {
         "schema": 1,
         "status": "failed",
         "app": {"package": args.package, "activity": args.activity},
@@ -382,6 +432,14 @@ def main():
         "launch": "pending",
         "crash_events": {"status": "not_attempted", "events": []},
     }
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_worker_arguments(parser)
+    args = parser.parse_args()
+    validate_worker_arguments(parser, args)
+    create_evidence_directory(parser, args)
+    report = worker_report(args)
     try:
         with tempfile.TemporaryDirectory(prefix="mq-android-", dir="/tmp") as home:
             smoke(args, Commands(home, report), report)
