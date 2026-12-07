@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "status": "cancelled",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity",
+    "sha256": "0d756c658a3fb2967756fb55b05d5039f9ab06e806bf47daefa43e9eac74dc38",
+    "version_code": 2,
+    "version_name": "2.0.0"
+  },
+  "device": {
+    "type": "android_emulator",
+    "avd_name": "mq-scenario",
+    "adb_server_protocol": 41,
+    "model": "Android SDK built for x86",
+    "android_release": "9",
+    "api_level": "28",
+    "abi": "x86"
+  },
+  "install": "passed",
+  "launch": "passed",
+  "crash_events": {
+    "status": "collected",
+    "events": []
+  },
+  "mode": "deterministic",
+  "inference_requests": 0,
+  "scenario": {
+    "id": "review",
+    "sha256": "458364d941786c8e0db774202a271fa004a2e8b747e56537b9e947e7f3a3b528"
+  },
+  "steps": [
+    {
+      "id": "form",
+      "action": "assert_foreground",
+      "status": "passed",
+      "screenshot": {
+        "path": "step-01.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "a3dfb4b3ddd8d47a7fa836bdf953b44dd67a868493bf53ca2b7554d93d4cd2d7"
+      },
+      "duration_ms": 2190
+    },
+    {
+      "id": "focus-name",
+      "action": "tap",
+      "status": "cancelled",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "failure": "cancelled",
+      "duration_ms": 2048
+    }
+  ],
+  "cleanup": {
+    "status": "passed",
+    "errors": []
+  },
+  "failure": "cancelled",
+  "duration_ms": 17246
+}

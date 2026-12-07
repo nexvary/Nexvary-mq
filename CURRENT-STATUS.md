@@ -79,5 +79,14 @@ records assertion outcomes, scoped crash observations and hashed screenshots,
 and bounds cancellation, timeouts and cleanup. The
 [operator runbook](docs/testing/android-scenarios.md) and
 [engineering handover](docs/handover/2026-12-07-mq-mode-01-android.md)
-detail operation and live evidence. FastAPI and React do not yet start
-or display these runs. MQ-SRV-02 covers the authenticated web workflow.
+detail operation and live evidence in [Draft PR #8](https://github.com/nexvary/Nexvary-mq/pull/8).
+
+## MQ-SRV-02 local Android dashboard
+
+A named session with project and QA session grants can start, monitor and
+cancel a deterministic run on one configured Android AVD. React displays
+real results and screenshots and exports JSON, HTML and Markdown.
+[Live browser and Android evidence](docs/handover/2026-12-07-mq-srv-02-android.md)
+covers the known defect, cancellation, data persistence, authorization and
+the bilingual theme/viewport matrix. General catalog administration,
+uploads and production deployment remain open.

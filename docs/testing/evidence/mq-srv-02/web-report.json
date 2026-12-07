@@ -1,0 +1,156 @@
+{
+  "schema": 2,
+  "status": "failed",
+  "app": {
+    "package": "inc.nexvary.mq.smoke",
+    "activity": "inc.nexvary.mq.smoke.MainActivity",
+    "sha256": "0d756c658a3fb2967756fb55b05d5039f9ab06e806bf47daefa43e9eac74dc38",
+    "version_code": 2,
+    "version_name": "2.0.0"
+  },
+  "device": {
+    "type": "android_emulator",
+    "avd_name": "mq-scenario",
+    "adb_server_protocol": 41,
+    "model": "Android SDK built for x86",
+    "android_release": "9",
+    "api_level": "28",
+    "abi": "x86"
+  },
+  "install": "passed",
+  "launch": "passed",
+  "crash_events": {
+    "status": "collected",
+    "events": []
+  },
+  "mode": "deterministic",
+  "inference_requests": 0,
+  "scenario": {
+    "id": "save-count",
+    "sha256": "59fa9b9a7eefbab5b7f8e352c7ff02fa2afb379ae34288e73cbae8e4a5a512a6"
+  },
+  "steps": [
+    {
+      "id": "form",
+      "action": "assert_foreground",
+      "status": "passed",
+      "screenshot": {
+        "path": "step-01.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "c3fd496aed2ae8df366c4aaaa884f80800245a79ede6097dd312287fa6562b9d"
+      },
+      "duration_ms": 1787
+    },
+    {
+      "id": "focus-name",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 9001
+    },
+    {
+      "id": "type-name",
+      "action": "input_text",
+      "status": "passed",
+      "duration_ms": 4297
+    },
+    {
+      "id": "dismiss-keyboard",
+      "action": "back",
+      "status": "passed",
+      "duration_ms": 3350
+    },
+    {
+      "id": "open-review",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 13238
+    },
+    {
+      "id": "review-transition",
+      "action": "assert_transition",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-06.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "c365260f4b8d82b0a6b989a99172b6e586b237a60755bd4ed39d7dc328d861f6"
+      },
+      "duration_ms": 9798
+    },
+    {
+      "id": "name-in-review",
+      "action": "assert_text",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-07.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "c365260f4b8d82b0a6b989a99172b6e586b237a60755bd4ed39d7dc328d861f6"
+      },
+      "duration_ms": 9417
+    },
+    {
+      "id": "save-once",
+      "action": "tap",
+      "status": "passed",
+      "action_screen_px": [
+        480,
+        800
+      ],
+      "duration_ms": 17705
+    },
+    {
+      "id": "receipt-transition",
+      "action": "assert_transition",
+      "status": "passed",
+      "matched_elements": 1,
+      "screenshot": {
+        "path": "step-09.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "a18a36e9e6606c4b944ce5b92661cc6410b6cf130444bf04f6eb0149b575d546"
+      },
+      "duration_ms": 9763
+    },
+    {
+      "id": "one-save-counts-once",
+      "action": "assert_text",
+      "status": "failed",
+      "matched_elements": 1,
+      "failure": "unexpected_text",
+      "screenshot": {
+        "path": "step-10.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "a18a36e9e6606c4b944ce5b92661cc6410b6cf130444bf04f6eb0149b575d546"
+      },
+      "duration_ms": 9449
+    }
+  ],
+  "cleanup": {
+    "status": "passed",
+    "errors": []
+  },
+  "duration_ms": 100671
+}

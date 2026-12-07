@@ -26,7 +26,7 @@ results or commit until claimed. Record those fields in the claim.
 | MQ-MODE-04 | P1 | MQ-MODE-01, MQ-SRV-02 | Planned | Persist authorized mode selection and verify deterministic defaults and failure behavior. |
 | MQ-MODE-05 | P1 | MQ-MODE-01, verified authorized AI adapter | Planned | Verify typed assistive outputs against known defects and evidence. |
 | MQ-SRV-01 | P1 | MQ-SRV-02, MQ-SRV-03 | Planned | Rehearse secure installation and preflight on Ubuntu 24.04. |
-| MQ-SRV-02 | P0 | MQ-MODE-01 Android slice | In Progress (single Android worker) | Wire the bilingual dashboard to real project, worker and run state. |
+| MQ-SRV-02 | P0 | MQ-MODE-01 Android slice | Verified (local single-worker slice) | Wire the bilingual dashboard to real project, worker and run state. |
 | MQ-SRV-03 | P1 | MQ-SRV-02 core workflow | Planned | Verify worker leases, reconnect, cancellation and evidence isolation. |
 | MQ-SRV-04 | P1 | MQ-SRV-01 | Planned | Rehearse versioned upgrade and recovery on a disposable server. |
 | MQ-SRV-05 | P1 | MQ-SRV-01, MQ-SRV-03 | Planned | Exercise resource caps and restore the deployment's accounting and audit records. |
@@ -58,8 +58,12 @@ results or commit until claimed. Record those fields in the claim.
 - Scope is an authenticated local workflow for a pre-provisioned project,
   authorized APK, scenario and worker. Acceptance requires browser start,
   status, cancellation, failed result, screenshot and report download.
-- Verify worker, backend and browser suites, then exercise a real Android
-  session with the Arabic and English UI. Commit and test results pending.
-- The public deployment, general APK upload and production device farm
-  remain subsequent acceptance work. Next executable task is the scoped
-  Android worker bridge.
+- Verified a browser-started Android 9 defect and cancellation, scoped
+  denials, checksums, restart, localized exports and eight visual/accessibility
+  variants. 55 backend, 23 worker and 12 Chromium tests passed.
+  [Commands and evidence](docs/handover/2026-12-07-mq-srv-02-android.md).
+- Implementation [a4f25b3](https://github.com/nexvary/Nexvary-mq/commit/a4f25b3dd5ce063705c981d416a93a3c00fd41e1).
+  Base [Draft PR #8](https://github.com/nexvary/Nexvary-mq/pull/8).
+- Next extend MQ-SRV-02 with authorized project, app version and scenario
+  administration and bounded uploads. Production identities and multi-device
+  allocation and monitoring await their applicable checkpoints.
