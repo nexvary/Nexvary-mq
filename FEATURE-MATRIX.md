@@ -26,7 +26,7 @@
 | MQ-MODE-04 | Planned | Deterministic default, explicit mode selection, reports and no silent fallback. |
 | MQ-MODE-05 | Planned | Typed assistive suggestions and independent deterministic evidence. |
 | MQ-SRV-01 | Planned | Idempotent Ubuntu install with secure bootstrap and preflight. |
-| MQ-SRV-02 | Planned | Bilingual operational dashboard with measured values. |
+| MQ-SRV-02 | Local single-worker slice verified | [Browser start, cancellation, evidence, exports and bilingual acceptance](docs/handover/2026-12-07-mq-srv-02-android.md). Broader administration remains planned. |
 | MQ-SRV-03 | Planned | Authenticated isolated workers with bounded leases and cancellation. |
 | MQ-SRV-04 | Planned | Approved versioned upgrade and verified recovery. |
 | MQ-SRV-05 | Planned | Resource limits, audit and backup with verified restore. |

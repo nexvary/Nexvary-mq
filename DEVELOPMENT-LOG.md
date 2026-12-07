@@ -181,3 +181,17 @@
 - Passed 53 backend, 22 worker and 12 Chromium checks, and frontend type
   checking, production build, and dependency scans. The next product task
   is MQ-SRV-02 authenticated Android execution and results.
+
+## 2026-12-07 — MQ-SRV-02 local Android dashboard
+
+- Added scoped Android job control through a private Unix socket and
+  separate worker process. This local profile uses an approved single-AVD
+  catalog and retains real results in private SQLite storage.
+- An authenticated Chromium session reproduced the fixture defect on the
+  actual Android 9 AVD, reviewed evidence, downloaded the result and
+  cancelled a separate run. Restart preserved the stored result. Verified
+  evidence checksums, localized exports and scoped denials.
+- Passed 55 backend, 23 worker and 12 baseline Chromium checks plus eight
+  live dashboard locale, theme, viewport and accessibility combinations.
+  The [handover](docs/handover/2026-12-07-mq-srv-02-android.md) records
+  artifacts, commands, limitations and remaining scope.

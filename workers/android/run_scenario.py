@@ -123,15 +123,15 @@ class AndroidScenario:
 
     def hierarchy(self):
         # Some Android releases print idle/root acquisition errors with exit 0.
-        for attempt in range(3):
+        for attempt in range(6):
             output = self.adb("uiautomator_dump", "shell", "uiautomator", "dump", self.ui_file)
             marker = b"dumped to: " + self.ui_file.encode()
             if output.rstrip().endswith(marker):
                 data = self.adb("uiautomator_read", "exec-out", "cat", self.ui_file, limit=MAX_XML_BYTES)
                 self.adb("uiautomator_remove", "shell", "rm", "-f", self.ui_file, timeout=3)
                 return parse_hierarchy(data, self.args.package)
-            if attempt < 2:
-                self.control.wait(0.25)
+            if attempt < 5:
+                self.control.wait(0.75)
         raise smoke.SmokeError("ui_hierarchy_unavailable")
 
     def screenshot(self):
