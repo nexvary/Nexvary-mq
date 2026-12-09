@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 
 from . import smoke
 from .catalog import load_release
+from .device_monitor import DeviceMonitor, PROBE_DEADLINE_S
 from .scenario import read_scenario
 
 RUN_STATES = {0: "passed", 1: "failed", 124: "timed_out", 130: "cancelled"}
@@ -72,14 +73,22 @@ class Worker:
         self.needs_recovery = bool(self.db.execute(
             "SELECT 1 FROM runs WHERE status IN ('running','cancelling','recovery_required')"
         ).fetchone())
-        self.device = self.check_device()
+        self.monitor = DeviceMonitor(self.check_device)
 
     def check_device(self):
         report = smoke.worker_report(self.args)
+        deadline = time.monotonic() + PROBE_DEADLINE_S
+
+        def check_deadline():
+            if time.monotonic() >= deadline:
+                raise smoke.SmokeError("device_probe_timeout")
+
         try:
             with tempfile.TemporaryDirectory(prefix="mq-device-check-", dir="/tmp") as home:
-                adb, _ = smoke.prepare_device(self.args, smoke.Commands(home, report), report)
+                commands = smoke.Commands(home, report, check_deadline)
+                adb, _ = smoke.prepare_device(self.args, commands, report)
                 smoke.device_properties(adb, report)
+                check_deadline()
         except (smoke.SmokeError, OSError):
             return None
         return {key: report["device"][key] for key in ("model", "android_release", "api_level", "avd_name")}
@@ -104,7 +113,7 @@ class Worker:
         stored = sum(path.stat().st_size for path in self.args.evidence.glob("*/step-*.png"))
         if stored > 192 * 1024 * 1024 or shutil.disk_usage(self.args.evidence).free < 96 * 1024 * 1024:
             raise Rejected(409, "evidence_storage_limit")
-        if not self.device:
+        if self.monitor.observation().status != "online":
             raise Rejected(503, "device_unavailable")
         args = self.args
         run_id = str(uuid4())
@@ -171,9 +180,12 @@ class Worker:
             "SELECT id, scenario, status, created FROM runs ORDER BY created DESC, rowid DESC LIMIT 21 OFFSET ?",
             (offset,),
         ).fetchall()
+        observation = self.monitor.observation()
         return {
             "application": {"package": self.args.package, "version_code": version},
-            "device": self.device,
+            "device": observation.device,
+            "device_status": observation.status,
+            "device_checked_at": observation.checked_at,
             "worker": "recovery_required" if self.needs_recovery else ("busy" if self.active else "ready"),
             "scenarios": sorted(self.catalog),
             "runs": [dict(row) for row in rows[:20]],
@@ -256,6 +268,7 @@ class Handler(socketserver.StreamRequestHandler):
 class Server(socketserver.UnixStreamServer):
     def service_actions(self):
         self.worker.finish()
+        self.worker.monitor.refresh(idle=self.worker.active is None)
 
 
 def main():
@@ -305,6 +318,7 @@ def main():
                     runner.wait(timeout=args.uninstall_timeout_s + 17)
                     worker.finish()
             finally:
+                worker.monitor.close()
                 address.unlink(missing_ok=True)
 
 

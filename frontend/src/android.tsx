@@ -5,9 +5,12 @@ import type { en } from "./en";
 type Copy = Record<keyof typeof en, string>;
 type Status = "running" | "cancelling" | "passed" | "failed" | "cancelled" | "timed_out" | "error" | "recovery_required";
 type Run = { id: string; scenario: string; status: Status; created: number };
+type DeviceStatus = "checking" | "online" | "unavailable" | "stale";
 type Overview = {
   application: { package: string; version_code: number };
   device: { avd_name: string; android_release: string; api_level: string } | null;
+  device_status?: DeviceStatus;
+  device_checked_at?: number | null;
   worker: "recovery_required" | "ready" | "busy";
   scenarios: string[];
   runs: Run[];
@@ -116,16 +119,17 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
         const value: Overview = await response.json();
         if (stopped) return;
         setData(value);
-        setScenario((current) => current || value.scenarios[0] || "");
+        setScenario((current) => value.scenarios.includes(current) ? current : value.scenarios[0] || "");
         setRequestError(undefined);
-        if (value.runs.some(({ status }) => active(status))) {
-          timer = window.setTimeout(poll, 2000);
-        }
+        timer = window.setTimeout(poll, value.runs.some(({ status }) => active(status)) ? 2000 : 5000);
       } catch (error) {
         if (!stopped) {
           setData(undefined);
           setReport(undefined);
           setRequestError(error);
+          if (!(error instanceof ApiError && [401, 403].includes(error.status))) {
+            timer = window.setTimeout(poll, 5000);
+          }
         }
       }
     }
@@ -157,6 +161,13 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
     recovery_required: t.androidRecovery,
   };
 
+  const deviceLabels: Record<DeviceStatus, string> = {
+    checking: t.androidDeviceChecking,
+    online: t.androidDeviceOnline,
+    unavailable: t.androidDeviceOffline,
+    stale: t.androidDeviceStale,
+  };
+  const deviceStatus = data?.device_status ?? (data?.device ? "online" : "unavailable");
   const numbers = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
 
@@ -190,7 +201,15 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
       <dl className="android-profile">
         <div><dt>{t.androidProject}</dt><dd><bdi>{scope.project_id}</bdi></dd></div>
         <div><dt>{t.androidApplication}</dt><dd><bdi>{data.application.package}</bdi> · {numbers.format(data.application.version_code)}</dd></div>
-        <div><dt>{t.androidDevice}</dt><dd>{data.device ? <bdi>{data.device.avd_name} · Android {data.device.android_release}</bdi> : t.androidUnavailable}</dd></div>
+        <div><dt>{t.androidDevice}</dt><dd>
+          {data.device && <><bdi>{data.device.avd_name} · Android {data.device.android_release}</bdi><br /></>}
+          {deviceLabels[deviceStatus]}
+          {data.device_checked_at != null && <> · {t.androidLastProbe}{" "}
+            <time dateTime={new Date(data.device_checked_at * 1000).toISOString()}>
+              {dates.format(data.device_checked_at * 1000)}
+            </time>
+          </>}
+        </dd></div>
         <div><dt>{t.androidMode}</dt><dd>{t.androidDeterministic}</dd></div>
         <div><dt>{t.androidCost}</dt><dd>{t.unavailable}</dd></div>
       </dl>
@@ -198,7 +217,7 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
         <label>{t.androidScenario}<select value={scenario} onChange={(event) => setScenario(event.target.value)}>
           {data.scenarios.map((id) => <option key={id} value={id}>{id}</option>)}
         </select></label>
-        <button type="submit" className="primary" disabled={pending || !scenario || !data.device || data.worker !== "ready"}>{t.androidStart}</button>
+        <button type="submit" className="primary" disabled={pending || !scenario || deviceStatus !== "online" || !data.device || data.worker !== "ready"}>{t.androidStart}</button>
       </form>
       {data.worker === "recovery_required" && <p role="status">{t.androidRecovery}</p>}
       {data.runs.length === 0 && <p>{t.androidEmpty}</p>}

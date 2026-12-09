@@ -158,3 +158,33 @@ for (const { language, labels, theme, viewport, device } of variants) {
     await page.screenshot({ path: testInfo.outputPath(`${language}-${theme}-${device}-apk-staged.png`), fullPage: true });
   });
 }
+
+test("the idle Android dashboard updates device readiness and disables starting on disconnect", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/api/session", (route) => route.fulfill({ json: { role: "android" } }));
+  await page.route("**/api/v1/android/scopes", (route) => route.fulfill({
+    json: { project_id: "fixture", session_id: "qa" },
+  }));
+  let online = false;
+  await page.route("**/qa-sessions/qa/android", (route) => route.fulfill({
+    json: {
+      application: { package: "inc.nexvary.mq.smoke", version_code: 2 },
+      device: online ? { avd_name: "mq-scenario", android_release: "9", api_level: "28" } : null,
+      device_status: online ? "online" : "unavailable", device_checked_at: 1796821200,
+      worker: "ready", scenarios: ["review"], runs: [],
+    },
+  }));
+  await page.goto("/");
+  const start = page.getByRole("button", { name: en.androidStart, exact: true });
+  await expect(page.getByText(en.androidDeviceOffline, { exact: false })).toBeVisible();
+  await expect(start).toBeDisabled();
+  online = true;
+  await page.clock.fastForward(5100);
+  await expect(page.getByText(en.androidDeviceOnline, { exact: false })).toBeVisible();
+  await expect(page.getByText("mq-scenario", { exact: false })).toBeVisible();
+  await expect(start).toBeEnabled();
+  online = false;
+  await page.clock.fastForward(5100);
+  await expect(page.getByText(en.androidDeviceOffline, { exact: false })).toBeVisible();
+  await expect(start).toBeDisabled();
+});
