@@ -1,10 +1,11 @@
+import argparse
 import json
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from workers.android import run_scenario, scenario, smoke
 
@@ -103,3 +104,71 @@ class RunControlTests(unittest.TestCase):
                 timer.cancel()
                 timer.join()
         self.assertEqual(report["commands"][0]["status"], "failed")
+
+
+class ScenarioTimingTests(unittest.TestCase):
+    def test_operator_deadlines_reject_values_above_the_caps(self):
+        parser = argparse.ArgumentParser()
+        smoke.add_worker_arguments(parser, scenario_cleanup=True)
+        options = [
+            "--adb", "/bin/true", "--aapt", "/bin/true", "--adb-port", "5038",
+            "--serial", "emulator-5554", "--avd-name", "mq-scenario",
+            "--apk", "/tmp/staged.apk", "--apk-sha256", "0" * 64,
+            "--package", PACKAGE, "--activity", PACKAGE + ".MainActivity", "--evidence", "/tmp/evidence",
+        ]
+        defaults = parser.parse_args(options)
+        self.assertEqual((defaults.install_timeout_s, defaults.uninstall_timeout_s), (60, 8))
+        for flag, value in (("--install-timeout-s", "151"), ("--uninstall-timeout-s", "61")):
+            with self.subTest(flag=flag), patch.object(parser, "error", side_effect=ValueError) as error:
+                with self.assertRaises(ValueError):
+                    smoke.validate_worker_arguments(parser, parser.parse_args(options + [flag, value]))
+                self.assertIn("deadline", error.call_args.args[0])
+
+    def test_install_deadline_preserves_preflight_confirmation_and_path_lookup(self):
+        args = SimpleNamespace(package=PACKAGE, install_timeout_s=150)
+        adb = Mock(side_effect=[b"", b"Success\n", b"package:/data/app/base.apk\n"])
+        report = {}
+        attempted = Mock()
+        smoke.install_apk(args, adb, Path("/tmp/staged.apk"), report, on_attempt=attempted)
+        attempted.assert_called_once_with()
+        self.assertEqual([call.args[0] for call in adb.call_args_list], [
+            "existing_app", "install", "installed_path",
+        ])
+        self.assertEqual(adb.call_args_list[1].kwargs["timeout"], 150)
+        self.assertIn("--no-streaming", adb.call_args_list[1].args)
+        self.assertEqual(report["install"], "passed")
+
+    def test_cleanup_uses_separate_deadline_and_verifies_package_absence(self):
+        args = SimpleNamespace(package=PACKAGE, activity=PACKAGE + ".MainActivity", uninstall_timeout_s=60)
+        for packages, outcome in ((b"", "passed"), ((f"package:{PACKAGE}\n").encode(), "failed")):
+            with self.subTest(outcome=outcome):
+                report = {}
+                run = run_scenario.AndroidScenario(args, None, report, None)
+                run.adb = Mock(side_effect=[b"", b"", b"Success\n", packages])
+                commands = SimpleNamespace(control=Mock())
+                run.cleanup(commands)
+                self.assertIsNone(commands.control)
+                self.assertEqual(run.adb.call_args_list[2].kwargs["timeout"], 60)
+                self.assertEqual(run.adb.call_args_list[3].args[0], "cleanup_verify_absent")
+                self.assertEqual(report["cleanup"]["status"], outcome)
+
+    def test_ambiguous_uninstall_keeps_cleanup_failed(self):
+        args = SimpleNamespace(package=PACKAGE, activity=PACKAGE + ".MainActivity", uninstall_timeout_s=60)
+        report = {}
+        run = run_scenario.AndroidScenario(args, None, report, None)
+        run.adb = Mock(side_effect=[b"", b"", smoke.SmokeError("cleanup_uninstall_timeout")])
+        run.cleanup(SimpleNamespace(control=None))
+        self.assertEqual(report["cleanup"], {"status": "failed", "errors": ["cleanup_uninstall_timeout"]})
+        self.assertEqual(run.adb.call_count, 3)
+
+    def test_command_report_records_deadline_and_duration_on_timeout(self):
+        with tempfile.TemporaryDirectory() as home:
+            report = {"commands": []}
+            runner = smoke.Commands(home, report)
+            with self.assertRaisesRegex(smoke.SmokeError, "^installation_timeout$"):
+                runner.run("installation", ["/bin/sleep", "5"], timeout=0.03, record=["install"])
+            command, = report["commands"]
+            self.assertEqual(command["argv"], ["install"])
+            self.assertEqual(command["timeout_s"], 0.03)
+            self.assertGreaterEqual(command["duration_ms"], 25)
+            self.assertEqual(command["status"], "failed")

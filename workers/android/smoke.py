@@ -20,6 +20,10 @@ PACKAGE = r"[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+"
 ACTIVITY = r"\.?[a-zA-Z_][a-zA-Z0-9_$]*(?:\.[a-zA-Z_][a-zA-Z0-9_$]*)*"
 ADB_HOST = "127.0.0.1"
 ADB_SERVER_VERSION_REPLY = b"OKAY00040029"  # ADB protocol 41
+INSTALL_TIMEOUT_S = 60
+MAX_INSTALL_TIMEOUT_S = 150
+UNINSTALL_TIMEOUT_S = 8
+MAX_UNINSTALL_TIMEOUT_S = 60
 MAX_APK_BYTES = 128 * 1024 * 1024
 MAX_PNG_BYTES = 24 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -106,11 +110,13 @@ class Commands:
     def run(self, name, argv, *, timeout=15, limit=2 * 1024 * 1024, record=None):
         result = {"step": name, "argv": record if record is not None else argv, "status": "failed"}
         self.report["commands"].append(result)
-        deadline = time.monotonic() + timeout
+        started = time.monotonic()
+        deadline = started + timeout
+        result["timeout_s"] = timeout
         output = bytearray()
-        if self.control:
-            self.control()
         try:
+            if self.control:
+                self.control()
             with subprocess.Popen(
                 argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, env=self.environment, cwd=self.environment["HOME"],
@@ -152,6 +158,8 @@ class Commands:
             raise SmokeError(f"{name}_timeout") from error
         except OSError as error:
             raise SmokeError(f"{name}_unavailable") from error
+        finally:
+            result["duration_ms"] = round((time.monotonic() - started) * 1000)
         result["status"] = "ok"
         return bytes(output)
 
@@ -304,13 +312,20 @@ def device_properties(adb, report):
 
 
 
+def is_installed(adb, package, *, step, timeout=15):
+    output = adb(step, "shell", "cmd", "package", "list", "packages", "--user", "0", package, timeout=timeout)
+    return f"package:{package}".encode() in output.splitlines()
+
+
 def install_apk(args, adb, staged_apk, report, *, on_attempt=None):
-    existing = adb("existing_app", "shell", "cmd", "package", "list", "packages", "--user", "0", args.package)
-    if f"package:{args.package}".encode() in existing.splitlines():
+    if is_installed(adb, args.package, step="existing_app"):
         raise SmokeError("app_already_installed")
     if on_attempt:
         on_attempt()
-    installed = adb("install", "install", "--no-streaming", "--user", "0", str(staged_apk), timeout=60)
+    installed = adb(
+        "install", "install", "--no-streaming", "--user", "0", str(staged_apk),
+        timeout=args.install_timeout_s,
+    )
     if b"Success" not in installed.splitlines():
         raise SmokeError("install_not_confirmed")
     if b"package:" not in adb("installed_path", "shell", "pm", "path", "--user", "0", args.package):
@@ -380,7 +395,7 @@ def smoke(args, commands, report):
     }
 
 
-def add_worker_arguments(parser, *, require_apk=True):
+def add_worker_arguments(parser, *, require_apk=True, scenario_cleanup=False):
     parser.add_argument("--adb", type=Path, required=True)
     parser.add_argument("--aapt", type=Path, required=True)
     parser.add_argument("--adb-port", type=int, required=True, help="dedicated loopback ADB server port")
@@ -391,9 +406,22 @@ def add_worker_arguments(parser, *, require_apk=True):
     parser.add_argument("--package", required=require_apk)
     parser.add_argument("--activity", required=require_apk, help="fully qualified launcher activity")
     parser.add_argument("--evidence", type=Path, required=True, help="new private directory")
+    parser.add_argument(
+        "--install-timeout-s", type=int, default=INSTALL_TIMEOUT_S,
+        help=f"host-owned ADB install deadline ({INSTALL_TIMEOUT_S}–{MAX_INSTALL_TIMEOUT_S} seconds)",
+    )
+    if scenario_cleanup:
+        parser.add_argument(
+            "--uninstall-timeout-s", type=int, default=UNINSTALL_TIMEOUT_S,
+            help=f"host-owned ADB uninstall deadline ({UNINSTALL_TIMEOUT_S}–{MAX_UNINSTALL_TIMEOUT_S} seconds)",
+        )
 
 
 def validate_worker_arguments(parser, args):
+    if not INSTALL_TIMEOUT_S <= args.install_timeout_s <= MAX_INSTALL_TIMEOUT_S:
+        parser.error(f"install deadline must be between {INSTALL_TIMEOUT_S} and {MAX_INSTALL_TIMEOUT_S} seconds")
+    if not UNINSTALL_TIMEOUT_S <= getattr(args, "uninstall_timeout_s", UNINSTALL_TIMEOUT_S) <= MAX_UNINSTALL_TIMEOUT_S:
+        parser.error(f"uninstall deadline must be between {UNINSTALL_TIMEOUT_S} and {MAX_UNINSTALL_TIMEOUT_S} seconds")
     if not re.fullmatch(r"emulator-[0-9]{4,5}", args.serial):
         parser.error("provide a local emulator serial")
     if not 1024 <= args.adb_port <= 65535 or args.adb_port == 5037:
