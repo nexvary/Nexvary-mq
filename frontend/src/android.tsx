@@ -12,6 +12,7 @@ type Overview = {
   scenarios: string[];
   runs: Run[];
 };
+type AndroidScope = { project_id: string; session_id: string; max_apk_bytes?: number };
 type Report = {
   duration_ms: number;
   inference_requests: number;
@@ -30,9 +31,62 @@ function errorMessage(error: unknown, t: Copy) {
   return t.requestError;
 }
 
+function ApkUpload({ base, limit, t, numbers }: {
+  base: string; limit: number; t: Copy; numbers: Intl.NumberFormat;
+}) {
+  const [file, setFile] = useState<File>();
+  const [pending, setPending] = useState(false);
+  const [digest, setDigest] = useState("");
+  const [error, setError] = useState("");
+  const sizeInvalid = file !== undefined && (file.size === 0 || file.size > limit);
+
+  async function upload() {
+    if (!file || sizeInvalid || pending) return;
+    setPending(true);
+    setDigest("");
+    setError("");
+    try {
+      const response = await request(`${base}/apk-candidates`, {
+        method: "POST",
+        headers: { "Content-Type": "application/vnd.android.package-archive" },
+        body: file,
+      }, 95000);
+      const result = await response.json();
+      if (result.status !== "staged" || !/^[a-f0-9]{64}$/.test(result.sha256)) {
+        throw new Error("Invalid staging receipt");
+      }
+      setDigest(result.sha256);
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 413) setError(t.androidUploadSize);
+      else if (reason instanceof ApiError && [415, 422].includes(reason.status)) setError(t.androidUploadInvalid);
+      else if (reason instanceof ApiError && reason.status === 507) setError(t.androidUploadFull);
+      else setError(errorMessage(reason, t));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <form className="android-start" onSubmit={(event) => { event.preventDefault(); void upload(); }}>
+    <label>{t.androidApkFile}
+      <input type="file" accept=".apk,application/vnd.android.package-archive" disabled={pending}
+        aria-describedby="android-apk-limit" onChange={(event) => {
+          setFile(event.currentTarget.files?.[0]);
+          setDigest("");
+          setError("");
+        }} />
+    </label>
+    <p id="android-apk-limit">{t.androidUploadLimit.replace("{limit}", numbers.format(limit / 1048576))}</p>
+    <button type="submit" disabled={!file || sizeInvalid || pending}>
+      {pending ? t.androidUploading : t.androidUpload}
+    </button>
+    {(sizeInvalid || error) && <p className="notice" role="alert">{sizeInvalid ? t.androidUploadSize : error}</p>}
+    {digest && <p role="status">{t.androidUploadStaged} <bdi className="apk-digest">{digest}</bdi></p>}
+  </form>;
+}
+
 export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" }) {
   const [base, setBase] = useState("");
-  const [scope, setScope] = useState<{ project_id: string; session_id: string }>();
+  const [scope, setScope] = useState<AndroidScope>();
   const [data, setData] = useState<Overview>();
   const [scenario, setScenario] = useState("");
   const [selected, setSelected] = useState("");
@@ -46,7 +100,7 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
       let cancelled = false;
       void request("/api/v1/android/scopes")
         .then((response) => response.json())
-        .then((value: { project_id: string; session_id: string }) => {
+        .then((value: AndroidScope) => {
           if (cancelled) return;
           setScope(value);
           setBase(`/api/v1/projects/${encodeURIComponent(value.project_id)}/qa-sessions/${encodeURIComponent(value.session_id)}/android`);
@@ -131,6 +185,7 @@ export function AndroidRuns({ t, language }: { t: Copy; language: "ar" | "en" })
     </div>
     {!!requestError && <p className="notice" role="alert">{errorMessage(requestError, t)}</p>}
     {!data && !requestError && <p role="status">{t.loading}</p>}
+    {scope?.max_apk_bytes && <ApkUpload base={base} limit={scope.max_apk_bytes} t={t} numbers={numbers} />}
     {data && scope && <>
       <dl className="android-profile">
         <div><dt>{t.androidProject}</dt><dd><bdi>{scope.project_id}</bdi></dd></div>

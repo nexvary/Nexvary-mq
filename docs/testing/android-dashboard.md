@@ -141,3 +141,32 @@ To roll back, stop the worker and restart it with the preceding approved
 release. Keep old releases and run evidence under the applicable retention
 policy. Browser uploads and general project administration remain separate
 acceptance checkpoints.
+
+## Stage an APK from the dashboard
+
+Create an empty, private directory owned by the API service for this exact
+Android project and QA session. Use a distinct directory for each deployment
+scope and keep it separate from the worker catalog and run evidence. Set
+`NEXVARY_ANDROID_UPLOAD_INBOX` to its absolute path and restart FastAPI.
+The dashboard then displays APK intake for a named user with current project
+membership and QA session access. Removing the setting disables intake.
+
+The scoped `POST {scope}/apk-candidates` route accepts raw bytes with
+`Content-Type: application/vnd.android.package-archive` and the existing
+same-origin cookie and Origin checks. The API streams to disk and enforces
+128 MiB, a 90-second upload deadline, one active upload per inbox and four
+pending candidates, plus at most one partial transfer. Unauthorized,
+oversized, incomplete and interrupted requests do not publish a candidate.
+The API rechecks project and session authorization before staging. The
+receipt returns SHA-256, byte count and status. The browser filename has
+no effect on storage.
+
+The API only checks the container prefix at intake. Have the authorized
+worker owner verify the signer and obtain the approved digest from the
+trusted approval record. The owner may then move or copy the candidate
+through the private administration channel and use
+[approved catalog intake](#import-an-approved-catalog-release). The
+Android worker will install only the selected approved catalog release.
+Clear reviewed or rejected candidates under the applicable retention
+policy. Keep the inbox and raw candidates outside hosted static paths and
+backup exports intended for testers.

@@ -77,3 +77,14 @@ results or commit until claimed. Record those fields in the claim.
   [catalog handover](docs/handover/2026-12-09-mq-srv-02-catalog.md) and
   [draft PR #10](https://github.com/nexvary/Nexvary-mq/pull/10).
 - Live signed APK intake and browser upload approval remain open.
+
+### MQ-SRV-02 browser APK intake claim
+
+- Assigned to Codex on `feat/mq-srv-02-browser-apk-upload`, stacked on PR #10 at `b8dd93a`.
+- Rehearse the signed fixture import on the authorized AVD and add bounded, project/session-authorized browser intake into private staging for worker-owner approval.
+- Verified actual Chromium staging, scoped denials, worker-owner import and
+  signed APK installation on the authorized Android 9 AVD. The worker's
+  automated run hit the 60-second install limit under TCG. Direct verified
+  installation took 91 seconds and launched the fixture. Passed 58 backend,
+  30 worker and 20 browser tests. See [handover](docs/handover/2026-12-09-mq-srv-02-browser-upload.md)
+  and [draft PR #11](https://github.com/nexvary/Nexvary-mq/pull/11).
