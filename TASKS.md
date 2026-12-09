@@ -88,3 +88,13 @@ results or commit until claimed. Record those fields in the claim.
   installation took 91 seconds and launched the fixture. Passed 58 backend,
   30 worker and 20 browser tests. See [handover](docs/handover/2026-12-09-mq-srv-02-browser-upload.md)
   and [draft PR #11](https://github.com/nexvary/Nexvary-mq/pull/11).
+
+### MQ-SRV-02 bounded Android review timing claim
+
+- Assigned to Codex on `feat/mq-srv-02-android-review-timing`, stacked on PR #11 at `1c389d6`.
+- Diagnose install and cleanup timing and run the signed browser-sourced catalog's `review` scenario on the authorized Android 9 AVD using the real worker.
+- Verified all seven `review` steps through the real worker on the authorized
+  Android 9 AVD. Uninstall and package-absence checks passed, the worker
+  returned to ready, and inference requests were zero. See
+  [handover and measured evidence](docs/handover/2026-12-09-mq-srv-02-review-timing.md)
+  and [draft PR #12](https://github.com/nexvary/Nexvary-mq/pull/12).

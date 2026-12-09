@@ -102,3 +102,9 @@ The MQ-SRV-02 dashboard offers opt-in APK staging for a named project and
 QA session. The backend streams bounded files into a private inbox and
 returns the digest for worker-owner review. Approval and installation use
 the existing catalog release workflow.
+
+The authorized Android 9 AVD completed all seven `review` steps through the
+catalog-backed worker. The signed browser-sourced APK passed cleanup and
+the independent package-absence check. See the
+[review timing handover](docs/handover/2026-12-09-mq-srv-02-review-timing.md)
+for the earlier timeout, System UI recovery and bounded worker options.

@@ -126,6 +126,9 @@ class Worker:
                 "--apk-sha256", args.apk_sha256, "--package", args.package,
                 "--activity", args.activity, "--scenario", str(path),
                 "--evidence", str(evidence),
+                "--install-timeout-s", str(args.install_timeout_s),
+                "--uninstall-timeout-s", str(args.uninstall_timeout_s),
+                "--hierarchy-timeout-s", str(args.hierarchy_timeout_s),
             ], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 env={"HOME": str(args.evidence), "PATH": os.defpath, "LANG": "C"})
         except OSError:
@@ -257,7 +260,7 @@ class Server(socketserver.UnixStreamServer):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    smoke.add_worker_arguments(parser, require_apk=False)
+    smoke.add_worker_arguments(parser, require_apk=False, scenario_cleanup=True)
     parser.add_argument("--socket", type=Path, required=True)
     parser.add_argument("--project", required=True)
     parser.add_argument("--session", required=True)
@@ -298,7 +301,8 @@ def main():
                 if worker.active:
                     runner = worker.active[1]
                     runner.terminate()
-                    runner.wait(timeout=25)
+                    # Allow each bounded cleanup command and final report write.
+                    runner.wait(timeout=args.uninstall_timeout_s + 17)
                     worker.finish()
             finally:
                 address.unlink(missing_ok=True)

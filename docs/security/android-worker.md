@@ -59,3 +59,11 @@ is in the foreground before and after capture. Raw screenshots remain
 private by default. Cancellation and deadlines stop the local subprocess
 group. A separately bounded cleanup attempts force-stop and uninstall only
 after verified fresh-install preconditions and an install attempt.
+
+For deterministic scenario workers on a measured slow AVD, install,
+uninstall and hierarchy read deadlines can be set at service startup within fixed caps.
+The worker still enforces the scenario and step deadlines, binds every
+ADB command to the authorized transport and verifies package absence
+after uninstall. A failed or ambiguous cleanup blocks new work for
+operator recovery. See the
+[slow-emulator runbook](../testing/android-dashboard.md#rehearse-on-a-slow-authorized-emulator).

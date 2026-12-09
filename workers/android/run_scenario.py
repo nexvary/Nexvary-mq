@@ -124,7 +124,10 @@ class AndroidScenario:
     def hierarchy(self):
         # Some Android releases print idle/root acquisition errors with exit 0.
         for attempt in range(6):
-            output = self.adb("uiautomator_dump", "shell", "uiautomator", "dump", self.ui_file)
+            output = self.adb(
+                "uiautomator_dump", "shell", "uiautomator", "dump", self.ui_file,
+                timeout=self.args.hierarchy_timeout_s,
+            )
             marker = b"dumped to: " + self.ui_file.encode()
             if output.rstrip().endswith(marker):
                 data = self.adb("uiautomator_read", "exec-out", "cat", self.ui_file, limit=MAX_XML_BYTES)
@@ -315,7 +318,7 @@ class AndroidScenario:
                 self.cleanup(commands)
 
     def cleanup(self, commands):
-        # Cleanup has its own small time bound and runs after a stop signal.
+        # Cleanup has separate command deadlines and runs even after a stop signal.
         commands.control = None
         problems = []
         operations = (
@@ -329,10 +332,13 @@ class AndroidScenario:
                 problems.append(str(error))
         try:
             removed = self.adb(
-                "cleanup_uninstall", "shell", "pm", "uninstall", "--user", "0", self.args.package, timeout=8,
+                "cleanup_uninstall", "shell", "pm", "uninstall", "--user", "0", self.args.package,
+                timeout=self.args.uninstall_timeout_s,
             )
             if b"Success" not in removed.splitlines():
                 problems.append("uninstall_not_confirmed")
+            elif smoke.is_installed(self.adb, self.args.package, step="cleanup_verify_absent", timeout=5):
+                problems.append("package_remains_after_uninstall")
         except smoke.SmokeError as error:
             problems.append(str(error))
         self.report["cleanup"] = {"status": "failed" if problems else "passed", "errors": problems}
@@ -340,7 +346,7 @@ class AndroidScenario:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    smoke.add_worker_arguments(parser)
+    smoke.add_worker_arguments(parser, scenario_cleanup=True)
     parser.add_argument("--scenario", type=Path, required=True)
     args = parser.parse_args()
     smoke.validate_worker_arguments(parser, args)

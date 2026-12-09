@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "failure": null,
+  "avd": "mq-scenario",
+  "android_release": "9",
+  "api_level": "28",
+  "apk_sha256": "a30ab6dfd8e6449ccab454c326cb9822c58e00fb26b2649bc1313ddad737b8f5",
+  "duration_ms": 131426,
+  "steps": [
+    {
+      "id": "form",
+      "status": "passed",
+      "failure": null,
+      "screenshot": {
+        "path": "step-01.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "72884f45e6d80cd18750b71a3ce6c54587c3fb36a87b177aa3f14b34515775bf"
+      }
+    },
+    {
+      "id": "focus-name",
+      "status": "passed",
+      "failure": null,
+      "screenshot": null
+    },
+    {
+      "id": "type-name",
+      "status": "passed",
+      "failure": null,
+      "screenshot": null
+    },
+    {
+      "id": "dismiss-keyboard",
+      "status": "passed",
+      "failure": null,
+      "screenshot": null
+    },
+    {
+      "id": "open-review",
+      "status": "passed",
+      "failure": null,
+      "screenshot": null
+    },
+    {
+      "id": "review-transition",
+      "status": "passed",
+      "failure": null,
+      "screenshot": {
+        "path": "step-06.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "e5afde5a6e6c28590bf77459e15a3f7ecf0a51704005812d079e3463f625290e"
+      }
+    },
+    {
+      "id": "name-in-review",
+      "status": "passed",
+      "failure": null,
+      "screenshot": {
+        "path": "step-07.png",
+        "size_px": [
+          480,
+          800
+        ],
+        "sha256": "e5afde5a6e6c28590bf77459e15a3f7ecf0a51704005812d079e3463f625290e"
+      }
+    }
+  ],
+  "cleanup": {
+    "status": "passed",
+    "errors": []
+  },
+  "inference_requests": 0,
+  "crash_events": {
+    "status": "collected",
+    "events": []
+  },
+  "worker_after_run": "ready",
+  "commands": [
+    {
+      "step": "inspect_apk",
+      "status": "ok",
+      "duration_ms": 2,
+      "timeout_s": 15
+    },
+    {
+      "step": "install",
+      "status": "ok",
+      "duration_ms": 19053,
+      "timeout_s": 150
+    },
+    {
+      "step": "installed_path",
+      "status": "ok",
+      "duration_ms": 2775,
+      "timeout_s": 15
+    },
+    {
+      "step": "launch",
+      "status": "ok",
+      "duration_ms": 4809,
+      "timeout_s": 30
+    },
+    {
+      "step": "cleanup_uninstall",
+      "status": "ok",
+      "duration_ms": 9768,
+      "timeout_s": 60
+    },
+    {
+      "step": "cleanup_verify_absent",
+      "status": "ok",
+      "duration_ms": 2311,
+      "timeout_s": 5
+    }
+  ],
+  "run_id": "fa6f4811-d0a4-49e2-bc4c-51f2532057eb",
+  "scenario": {
+    "id": "review",
+    "sha256": "458364d941786c8e0db774202a271fa004a2e8b747e56537b9e947e7f3a3b528"
+  },
+  "hierarchy_durations_ms": [
+    6205,
+    3991,
+    7428,
+    4226,
+    3116,
+    3915,
+    3683
+  ],
+  "verified_worker_screenshots": 3
+}
