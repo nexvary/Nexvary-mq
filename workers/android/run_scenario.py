@@ -124,7 +124,10 @@ class AndroidScenario:
     def hierarchy(self):
         # Some Android releases print idle/root acquisition errors with exit 0.
         for attempt in range(6):
-            output = self.adb("uiautomator_dump", "shell", "uiautomator", "dump", self.ui_file)
+            output = self.adb(
+                "uiautomator_dump", "shell", "uiautomator", "dump", self.ui_file,
+                timeout=self.args.hierarchy_timeout_s,
+            )
             marker = b"dumped to: " + self.ui_file.encode()
             if output.rstrip().endswith(marker):
                 data = self.adb("uiautomator_read", "exec-out", "cat", self.ui_file, limit=MAX_XML_BYTES)

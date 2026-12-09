@@ -128,6 +128,7 @@ class Worker:
                 "--evidence", str(evidence),
                 "--install-timeout-s", str(args.install_timeout_s),
                 "--uninstall-timeout-s", str(args.uninstall_timeout_s),
+                "--hierarchy-timeout-s", str(args.hierarchy_timeout_s),
             ], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 env={"HOME": str(args.evidence), "PATH": os.defpath, "LANG": "C"})
         except OSError:

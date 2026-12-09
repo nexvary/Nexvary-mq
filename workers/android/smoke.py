@@ -24,6 +24,8 @@ INSTALL_TIMEOUT_S = 60
 MAX_INSTALL_TIMEOUT_S = 150
 UNINSTALL_TIMEOUT_S = 8
 MAX_UNINSTALL_TIMEOUT_S = 60
+HIERARCHY_TIMEOUT_S = 15
+MAX_HIERARCHY_TIMEOUT_S = 35
 MAX_APK_BYTES = 128 * 1024 * 1024
 MAX_PNG_BYTES = 24 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -415,6 +417,10 @@ def add_worker_arguments(parser, *, require_apk=True, scenario_cleanup=False):
             "--uninstall-timeout-s", type=int, default=UNINSTALL_TIMEOUT_S,
             help=f"host-owned ADB uninstall deadline ({UNINSTALL_TIMEOUT_S}–{MAX_UNINSTALL_TIMEOUT_S} seconds)",
         )
+        parser.add_argument(
+            "--hierarchy-timeout-s", type=int, default=HIERARCHY_TIMEOUT_S,
+            help=f"host-owned UI hierarchy read deadline ({HIERARCHY_TIMEOUT_S}–{MAX_HIERARCHY_TIMEOUT_S} seconds)",
+        )
 
 
 def validate_worker_arguments(parser, args):
@@ -422,6 +428,8 @@ def validate_worker_arguments(parser, args):
         parser.error(f"install deadline must be between {INSTALL_TIMEOUT_S} and {MAX_INSTALL_TIMEOUT_S} seconds")
     if not UNINSTALL_TIMEOUT_S <= getattr(args, "uninstall_timeout_s", UNINSTALL_TIMEOUT_S) <= MAX_UNINSTALL_TIMEOUT_S:
         parser.error(f"uninstall deadline must be between {UNINSTALL_TIMEOUT_S} and {MAX_UNINSTALL_TIMEOUT_S} seconds")
+    if not HIERARCHY_TIMEOUT_S <= getattr(args, "hierarchy_timeout_s", HIERARCHY_TIMEOUT_S) <= MAX_HIERARCHY_TIMEOUT_S:
+        parser.error(f"hierarchy deadline must be between {HIERARCHY_TIMEOUT_S} and {MAX_HIERARCHY_TIMEOUT_S} seconds")
     if not re.fullmatch(r"emulator-[0-9]{4,5}", args.serial):
         parser.error("provide a local emulator serial")
     if not 1024 <= args.adb_port <= 65535 or args.adb_port == 5037:

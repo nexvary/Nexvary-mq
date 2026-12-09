@@ -61,7 +61,7 @@ class AndroidObservationTests(unittest.TestCase):
             run_scenario.element_point(nodes[0], (17, 30))
 
     def test_hierarchy_retries_idle_failure_without_reading_stale_guest_file(self):
-        args = SimpleNamespace(package=PACKAGE, activity=PACKAGE + ".MainActivity")
+        args = SimpleNamespace(package=PACKAGE, activity=PACKAGE + ".MainActivity", hierarchy_timeout_s=35)
         control = Mock()
         runner = run_scenario.AndroidScenario(args, None, {}, control)
         runner.adb = Mock(side_effect=[
@@ -75,6 +75,7 @@ class AndroidObservationTests(unittest.TestCase):
             [call.args[0] for call in runner.adb.call_args_list],
             ["uiautomator_dump", "uiautomator_dump", "uiautomator_read", "uiautomator_remove"],
         )
+        self.assertEqual([call.kwargs["timeout"] for call in runner.adb.call_args_list[:2]], [35, 35])
 
     def test_rejects_xml_entities_and_non_utf8_encodings(self):
         for xml in (b'<!DOCTYPE hierarchy [<!ENTITY other SYSTEM "file:///tmp/test">]><hierarchy/>',
@@ -117,8 +118,8 @@ class ScenarioTimingTests(unittest.TestCase):
             "--package", PACKAGE, "--activity", PACKAGE + ".MainActivity", "--evidence", "/tmp/evidence",
         ]
         defaults = parser.parse_args(options)
-        self.assertEqual((defaults.install_timeout_s, defaults.uninstall_timeout_s), (60, 8))
-        for flag, value in (("--install-timeout-s", "151"), ("--uninstall-timeout-s", "61")):
+        self.assertEqual((defaults.install_timeout_s, defaults.uninstall_timeout_s, defaults.hierarchy_timeout_s), (60, 8, 15))
+        for flag, value in (("--install-timeout-s", "151"), ("--uninstall-timeout-s", "61"), ("--hierarchy-timeout-s", "36")):
             with self.subTest(flag=flag), patch.object(parser, "error", side_effect=ValueError) as error:
                 with self.assertRaises(ValueError):
                     smoke.validate_worker_arguments(parser, parser.parse_args(options + [flag, value]))
