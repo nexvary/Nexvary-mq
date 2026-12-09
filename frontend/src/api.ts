@@ -6,12 +6,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path: string, options?: RequestInit) {
+export async function request(path: string, options?: RequestInit, timeoutMs = 6000) {
   const response = await fetch(path, {
     ...options,
     credentials: "same-origin",
     cache: "no-store",
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new ApiError(response.status);
   return response;

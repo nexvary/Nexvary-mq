@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .android_api import AndroidGateway, android_routes
+from .android_upload import private_inbox
 from .gateway_access import private_ledger
 from .budget import IDENTIFIER_PATTERN, BudgetError, GatewayAccess, Ledger, Scope, State
 from .http_fixture_provider import LoopbackFixtureProvider
@@ -216,8 +217,10 @@ def app_from_environment() -> FastAPI:
             or not all(re.fullmatch(IDENTIFIER_PATTERN, scope) for scope in (project_id, session_id))
         ):
             raise ValueError("Configure the private Android socket and named loopback project/session access.")
+        inbox = os.getenv("NEXVARY_ANDROID_UPLOAD_INBOX")
         android_gateway = AndroidGateway(
             Path(android_socket), Ledger(private_ledger(Path(ledger))), Scope(project_id, session_id),
+            private_inbox(Path(inbox)) if inbox is not None else None,
         )
     local_path = os.getenv("NEXVARY_LOCAL_PROVIDER_LEDGER")
     if not config.local_http or not local_path:

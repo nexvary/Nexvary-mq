@@ -116,3 +116,45 @@ test("dashboard shows loading, a real network failure and recovery", async ({ pa
   await page.getByRole("button", { name: en.retry }).click();
   await expect(page.getByRole("banner").getByText(en.connected)).toBeVisible();
 });
+
+for (const { language, labels } of [{ language: "en", labels: en }, { language: "ar", labels: ar }] as const) {
+  test(`${language}: scoped APK intake stages raw file bytes and shows the receipt`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/session", (route) => route.fulfill({ json: { role: "android" } }));
+    await page.route("**/api/v1/android/scopes", (route) => route.fulfill({
+      json: { project_id: "fixture", session_id: "qa", max_apk_bytes: 16 },
+    }));
+    await page.route("**/qa-sessions/qa/android", (route) => route.fulfill({
+      json: { application: { package: "inc.nexvary.mq.smoke", version_code: 2 },
+        device: null, worker: "ready", scenarios: ["review"], runs: [] },
+    }));
+    const digest = "a".repeat(64);
+    const apk = Buffer.from([0x50, 0x4b, 3, 4, 5]);
+    let sent = 0;
+    await page.route("**/fixture/qa-sessions/qa/android/apk-candidates", async (route) => {
+      expect(route.request().method()).toBe("POST");
+      expect(route.request().headers()["content-type"]).toBe("application/vnd.android.package-archive");
+      expect(route.request().postDataBuffer()).toEqual(apk);
+      sent++;
+      await route.fulfill({ status: 201, json: { status: "staged", sha256: digest, size_bytes: apk.length } });
+    });
+    await page.goto("/settings");
+    await page.getByRole("combobox", { name: en.language, exact: true }).selectOption(language);
+    await page.getByRole("combobox", { name: labels.theme, exact: true }).selectOption(language === "ar" ? "dark" : "light");
+    await page.getByRole("link", { name: labels.dashboard, exact: true }).click();
+    const file = page.getByLabel(labels.androidApkFile, { exact: true });
+    const button = page.getByRole("button", { name: labels.androidUpload, exact: true });
+    await file.setInputFiles({ name: "large.apk", mimeType: "application/octet-stream", buffer: Buffer.alloc(17) });
+    await expect(button).toBeDisabled();
+    await expect(page.getByRole("alert")).toHaveText(labels.androidUploadSize);
+    expect(sent).toBe(0);
+    await file.setInputFiles({ name: "fixture.apk", mimeType: "application/octet-stream", buffer: apk });
+    await button.click();
+    await expect(page.getByRole("status")).toContainText(digest);
+    expect(sent).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath(`${language}-apk-staged.png`), fullPage: true });
+  });
+}

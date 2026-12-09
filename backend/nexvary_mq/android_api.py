@@ -2,6 +2,7 @@
 
 import base64
 import json
+import logging
 import re
 import socket
 from dataclasses import dataclass
@@ -14,10 +15,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .budget import IDENTIFIER_PATTERN, BudgetError, GatewayAccess, Ledger, Scope
 from .security import Sessions
+from . import android_upload
 from .android_reports import format_report
 
 ScopeId = Annotated[str, PathParameter(pattern=IDENTIFIER_PATTERN)]
 MAX_REPLY_BYTES = 6 * 1024 * 1024
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -25,6 +28,7 @@ class AndroidGateway:
     address: Path
     ledger: Ledger
     scope: Scope
+    upload_inbox: Path | None = None
 
     def authorize(self, access):
         if access.scope != self.scope:
@@ -72,12 +76,32 @@ def android_routes(gateway: AndroidGateway, sessions: Sessions) -> APIRouter:
     same_origin = [Depends(sessions.require_origin)]
 
     def authorized(project_id: ScopeId, session_id: ScopeId, principal: str = principal_dependency):
-        gateway.authorize(GatewayAccess(principal, Scope(project_id, session_id)))
+        access = GatewayAccess(principal, Scope(project_id, session_id))
+        gateway.authorize(access)
+        return access
 
     @router.get("/android/scopes")
     def scopes(principal: str = principal_dependency):
         gateway.authorize(GatewayAccess(principal, gateway.scope))
-        return {"project_id": gateway.scope.project_id, "session_id": gateway.scope.session_id}
+        result = {"project_id": gateway.scope.project_id, "session_id": gateway.scope.session_id}
+        if gateway.upload_inbox is not None:
+            result["max_apk_bytes"] = android_upload.MAX_APK_BYTES
+        return result
+
+    if gateway.upload_inbox is not None:
+        inbox = gateway.upload_inbox
+
+        @router.post(root + "/apk-candidates", status_code=201, dependencies=same_origin)
+        async def upload(request: Request, access: Annotated[GatewayAccess, Depends(authorized)]):
+            candidate = await android_upload.stage_apk_candidate(
+                request, inbox, lambda: gateway.authorize(access),
+            )
+            LOGGER.info(
+                "apk_candidate_staged principal=%s project=%s session=%s sha256=%s size_bytes=%s",
+                access.principal, access.scope.project_id, access.scope.session_id,
+                candidate["sha256"], candidate["size_bytes"],
+            )
+            return candidate
 
     @router.get(root, dependencies=[Depends(authorized)])
     def overview(offset: Annotated[int, Query(ge=0, lt=100)] = 0):
