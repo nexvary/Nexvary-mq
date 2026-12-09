@@ -224,3 +224,19 @@
   in [draft PR #11](https://github.com/nexvary/Nexvary-mq/pull/11).
   See the [handover](docs/handover/2026-12-09-mq-srv-02-browser-upload.md)
   for exact evidence and the remaining acceptance limit.
+
+## 2026-12-09 — MQ-SRV-02 worker review on the approved AVD
+
+- Stacked on PR #11 at `1c389d6`. Measured 119.442 seconds in install on
+  the Android 9 software emulator against the previous 60-second command
+  deadline. Added bounded worker-owned deadline options, private command
+  timings and explicit package-absence verification after cleanup.
+- The first instrumented run exposed a hierarchy read timeout. The second
+  showed a System UI ANR obscuring the fixture. After guest recovery and
+  disabling Wi-Fi and mobile data, all seven review steps passed through
+  the real worker in 131.426 seconds. Verified cleanup and three evidence
+  checksums. The worker returned to ready and recorded zero inference.
+- Passed 35 Android worker, 58 backend and 20 Chromium regressions.
+  Published [draft PR #12](https://github.com/nexvary/Nexvary-mq/pull/12).
+  See the [handover](docs/handover/2026-12-09-mq-srv-02-review-timing.md)
+  and [redacted report](docs/testing/evidence/mq-srv-02-review-timing/review.json).

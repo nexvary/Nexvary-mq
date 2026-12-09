@@ -170,3 +170,26 @@ Android worker will install only the selected approved catalog release.
 Clear reviewed or rejected candidates under the applicable retention
 policy. Keep the inbox and raw candidates outside hosted static paths and
 backup exports intended for testers.
+
+## Rehearse on a slow authorized emulator
+
+Defaults are 60 seconds for ADB installation and 8 seconds for ADB
+uninstallation, and 15 seconds for a UI Automator hierarchy dump. If the
+identified disposable AVD is known to exceed
+these deadlines, the worker owner can set bounded process-level values
+at startup. For the Android 9 TCG rehearsal, add:
+
+```sh
+--install-timeout-s 150 --uninstall-timeout-s 60 --hierarchy-timeout-s 35
+```
+
+The worker accepts install deadlines from 60 through 150 seconds and
+uninstall deadlines from 8 through 60 seconds, and hierarchy read
+deadlines from 15 through 35 seconds. The existing scenario
+and step budgets still apply, and browser requests cannot specify these
+options. The options do not change APK approval, AVD and transport binding
+or the requirement for a fresh installation. The worker records elapsed
+time and the per-command deadline in its private report without command
+output. Cleanup keeps a separate bounded budget and checks package
+absence on Android user 0 after uninstall. A timeout or a missing
+cleanup confirmation still goes through the existing recovery procedure.
