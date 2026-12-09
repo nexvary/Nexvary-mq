@@ -97,3 +97,8 @@ bound to one project and QA session. Intake tests exercise the scope,
 digest and size checks and the live Unix socket with controlled SDK
 responses. Browser upload, general project editing and multi-worker
 allocation remain planned.
+
+The MQ-SRV-02 dashboard offers opt-in APK staging for a named project and
+QA session. The backend streams bounded files into a private inbox and
+returns the digest for worker-owner review. Approval and installation use
+the existing catalog release workflow.

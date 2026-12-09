@@ -16,3 +16,4 @@
 - Added an isolated deterministic Android scenario runner with validated actions, assertions, cancellation, deadlines and evidence hashes.
 - Connected authorized local Android test execution, cancellation, evidence and JSON/HTML/Markdown exports to the bilingual dashboard.
 - Added private Android catalog intake for approved APK versions and typed, project-scoped scenario releases.
+- Added project- and session-scoped browser APK staging with streaming limits and a separate worker approval step.

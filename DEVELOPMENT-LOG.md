@@ -208,3 +208,19 @@
   controlled SDK responses and remaining live intake evidence.
 - Published [169569f](https://github.com/nexvary/Nexvary-mq/commit/169569f2f294f18f9e9d41415e17d71763cdbded)
   in [draft PR #10](https://github.com/nexvary/Nexvary-mq/pull/10).
+
+## 2026-12-09 — MQ-SRV-02 browser APK staging
+
+- Stacked on PR #10 at `b8dd93a`. Added same-origin APK streaming with
+  project and QA session checks, a deadline and inbox limits. The dashboard
+  confirms the digest and places the file in private staging for approval.
+- Verified a signed fixture uploaded in actual Chromium, then approved and
+  imported the staged bytes through the existing catalog. Verified direct
+  installation, byte-identical readback and foreground launch on the
+  authorized Android 9 AVD. Both TCG worker runs exceeded existing time
+  limits. Kept their recovery state and documented the distinction.
+- Passed 58 backend, 30 worker and 20 Chromium checks. Published
+  [a7a54e5](https://github.com/nexvary/Nexvary-mq/commit/a7a54e5bb5a6194874a90baaa807609ee0f64bf1)
+  in [draft PR #11](https://github.com/nexvary/Nexvary-mq/pull/11).
+  See the [handover](docs/handover/2026-12-09-mq-srv-02-browser-upload.md)
+  for exact evidence and the remaining acceptance limit.
