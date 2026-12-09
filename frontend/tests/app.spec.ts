@@ -117,9 +117,9 @@ test("dashboard shows loading, a real network failure and recovery", async ({ pa
   await expect(page.getByRole("banner").getByText(en.connected)).toBeVisible();
 });
 
-for (const { language, labels } of [{ language: "en", labels: en }, { language: "ar", labels: ar }] as const) {
-  test(`${language}: scoped APK intake stages raw file bytes and shows the receipt`, async ({ page }, testInfo) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+for (const { language, labels, theme, viewport, device } of variants) {
+  test(`${language} ${theme} ${device}: scoped APK intake stages raw file bytes and shows the receipt`, async ({ page }, testInfo) => {
+    await page.setViewportSize(viewport);
     await page.route("**/api/session", (route) => route.fulfill({ json: { role: "android" } }));
     await page.route("**/api/v1/android/scopes", (route) => route.fulfill({
       json: { project_id: "fixture", session_id: "qa", max_apk_bytes: 16 },
@@ -140,7 +140,7 @@ for (const { language, labels } of [{ language: "en", labels: en }, { language: 
     });
     await page.goto("/settings");
     await page.getByRole("combobox", { name: en.language, exact: true }).selectOption(language);
-    await page.getByRole("combobox", { name: labels.theme, exact: true }).selectOption(language === "ar" ? "dark" : "light");
+    await page.getByRole("combobox", { name: labels.theme, exact: true }).selectOption(theme);
     await page.getByRole("link", { name: labels.dashboard, exact: true }).click();
     const file = page.getByLabel(labels.androidApkFile, { exact: true });
     const button = page.getByRole("button", { name: labels.androidUpload, exact: true });
@@ -155,6 +155,6 @@ for (const { language, labels } of [{ language: "en", labels: en }, { language: 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
-    await page.screenshot({ path: testInfo.outputPath(`${language}-apk-staged.png`), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`${language}-${theme}-${device}-apk-staged.png`), fullPage: true });
   });
 }
