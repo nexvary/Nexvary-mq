@@ -272,6 +272,10 @@ def inspect_apk(args, commands, report, staged_apk):
         raise SmokeError("apk_digest_mismatch")
     report["app"]["sha256"] = digest
 
+    report["app"].update(apk_metadata(args, commands, staged_apk))
+
+
+def apk_metadata(args, commands, staged_apk):
     badging = commands.run(
         "inspect_apk", [str(args.aapt), "dump", "badging", str(staged_apk)],
         record=["aapt", "dump", "badging", "<apk>"],
@@ -281,7 +285,7 @@ def inspect_apk(args, commands, report, staged_apk):
     if not package or package[1] != args.package or not launchable or launchable[1] != args.activity:
         raise SmokeError("apk_identity_mismatch")
     version = package[3] if re.fullmatch(r"[a-zA-Z0-9._+ -]{1,60}", package[3]) else "[redacted]"
-    report["app"].update(version_code=int(package[2]), version_name=version)
+    return {"version_code": int(package[2]), "version_name": version}
 
 
 
@@ -376,16 +380,16 @@ def smoke(args, commands, report):
     }
 
 
-def add_worker_arguments(parser):
+def add_worker_arguments(parser, *, require_apk=True):
     parser.add_argument("--adb", type=Path, required=True)
     parser.add_argument("--aapt", type=Path, required=True)
     parser.add_argument("--adb-port", type=int, required=True, help="dedicated loopback ADB server port")
     parser.add_argument("--serial", required=True, help="local emulator serial, such as emulator-5554")
     parser.add_argument("--avd-name", required=True, help="name of the provisioned AVD")
-    parser.add_argument("--apk", type=Path, required=True, help="authorized, single installable APK")
-    parser.add_argument("--apk-sha256", required=True, type=str.lower, help="approved APK digest")
-    parser.add_argument("--package", required=True)
-    parser.add_argument("--activity", required=True, help="fully qualified launcher activity")
+    parser.add_argument("--apk", type=Path, required=require_apk, help="authorized, single installable APK")
+    parser.add_argument("--apk-sha256", required=require_apk, type=str.lower, help="approved APK digest")
+    parser.add_argument("--package", required=require_apk)
+    parser.add_argument("--activity", required=require_apk, help="fully qualified launcher activity")
     parser.add_argument("--evidence", type=Path, required=True, help="new private directory")
 
 

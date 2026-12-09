@@ -20,6 +20,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from . import smoke
+from .catalog import load_release
 from .scenario import read_scenario
 
 RUN_STATES = {0: "passed", 1: "failed", 124: "timed_out", 130: "cancelled"}
@@ -37,8 +38,8 @@ class Worker:
     def __init__(self, args):
         self.args = args
         self.active = None
-        self.catalog = {}
-        for path in args.scenario:
+        self.catalog = dict(getattr(args, "approved_scenarios", {}))
+        for path in args.scenario or ():
             scenario, payload = read_scenario(path)
             if scenario.id in self.catalog or scenario.package != args.package:
                 raise ValueError("invalid_catalog")
@@ -256,12 +257,26 @@ class Server(socketserver.UnixStreamServer):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    smoke.add_worker_arguments(parser)
+    smoke.add_worker_arguments(parser, require_apk=False)
     parser.add_argument("--socket", type=Path, required=True)
     parser.add_argument("--project", required=True)
     parser.add_argument("--session", required=True)
-    parser.add_argument("--scenario", type=Path, action="append", required=True)
+    parser.add_argument("--scenario", type=Path, action="append")
+    parser.add_argument("--catalog-release", type=Path)
     args = parser.parse_args()
+    explicit = ("apk", "apk_sha256", "package", "activity")
+    if args.catalog_release is not None:
+        if args.scenario or any(getattr(args, name) is not None for name in explicit):
+            parser.error("choose a catalog release or supply all explicit APK and scenario options")
+        try:
+            release = load_release(args.catalog_release, args.project, args.session)
+        except (OSError, ValueError, RecursionError):
+            parser.error("catalog release could not be verified for this scope")
+        for name in explicit:
+            setattr(args, name, getattr(release, name))
+        args.approved_scenarios = release.scenarios
+    elif not args.scenario or any(getattr(args, name) is None for name in explicit):
+        parser.error("supply a catalog release or all explicit APK and scenario options")
     smoke.validate_worker_arguments(parser, args)
     os.umask(0o077)
     address = args.socket.absolute()

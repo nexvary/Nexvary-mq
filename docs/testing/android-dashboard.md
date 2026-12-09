@@ -107,3 +107,37 @@ The script checks anonymous and cross-scope denials, starts the known-defect
 scenario from the signed-in browser, verifies its downloaded report and
 evidence, checks eight locale/theme/viewport combinations with axe, and
 cancels a separate fixture run from the dashboard.
+
+## Import an approved catalog release
+
+The worker owner can stage an APK and its scenarios as a named release
+before starting the service. Obtain the expected SHA-256 from the trusted
+approval record. Run intake on the isolated worker host with its pinned
+Android build tools. Keep the parent directory private and service-owned.
+
+```sh
+install -d -m 700 "$PRIVATE_CATALOG"
+python3 -m workers.android.catalog \
+  --root "$PRIVATE_CATALOG" --release fixture-v2 --project fixture --session qa \
+  --apk "$APK" --apk-sha256 "$APPROVED_SHA256" --aapt "$SDK/build-tools/35.0.0/aapt" \
+  --package inc.nexvary.mq.smoke --activity inc.nexvary.mq.smoke.MainActivity \
+  --scenario workers/android/fixture/scenarios/review.json \
+  --scenario workers/android/fixture/scenarios/save-count.json
+```
+
+Intake accepts a regular APK of up to 128 MiB and up to 16 typed scenarios
+of 64 KiB each. It stages and hashes the APK before inspecting its package,
+launcher activity and version. Each scenario must target that package and
+version and have a unique ID. The process publishes a full release only
+after validation and refuses to replace an existing release.
+
+In the service command above, replace the APK, digest, package, activity
+and scenario arguments with `--catalog-release "$PRIVATE_CATALOG/fixture-v2"`.
+Keep the worker's project and QA session arguments. The worker checks the
+release's scope and scenario hashes on startup and checks the APK digest
+again before installation. The existing dashboard can display and run the
+loaded scenarios using its current project and session grant checks.
+To roll back, stop the worker and restart it with the preceding approved
+release. Keep old releases and run evidence under the applicable retention
+policy. Browser uploads and general project administration remain separate
+acceptance checkpoints.
