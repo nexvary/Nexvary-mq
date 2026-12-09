@@ -67,3 +67,8 @@ results or commit until claimed. Record those fields in the claim.
 - Next extend MQ-SRV-02 with authorized project, app version and scenario
   administration and bounded uploads. Production identities and multi-device
   allocation and monitoring await their applicable checkpoints.
+
+### MQ-SRV-02 approved Android catalog claim
+
+- Assigned to Codex on `feat/mq-srv-02-android-catalog`, based on draft PR #9 at `60dccdf`.
+- Scope is operator-only, bounded ingestion of approved APK versions and typed scenarios, with immutable releases bound to the existing project and QA session. Web upload remains a separate checkpoint.
