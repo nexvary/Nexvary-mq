@@ -195,3 +195,16 @@
   live dashboard locale, theme, viewport and accessibility combinations.
   The [handover](docs/handover/2026-12-07-mq-srv-02-android.md) records
   artifacts, commands, limitations and remaining scope.
+
+## 2026-12-09 — MQ-SRV-02 approved Android catalog
+
+- Verified the stacked workflow branch at `60dccdf` and claimed the approved
+  catalog intake checkpoint. Added private, scoped releases and optional
+  worker loading by release path while preserving explicit configuration.
+- Exercised bounded intake, APK digest verification before metadata access,
+  scenario and scope denial, and catalog discovery through a real Unix
+  socket. All 30 worker, 55 backend and 12 Chromium tests passed. The
+  [handover](docs/handover/2026-12-09-mq-srv-02-catalog.md) records the
+  controlled SDK responses and remaining live intake evidence.
+- Published [169569f](https://github.com/nexvary/Nexvary-mq/commit/169569f2f294f18f9e9d41415e17d71763cdbded)
+  in [draft PR #10](https://github.com/nexvary/Nexvary-mq/pull/10).

@@ -72,3 +72,8 @@ results or commit until claimed. Record those fields in the claim.
 
 - Assigned to Codex on `feat/mq-srv-02-android-catalog`, based on draft PR #9 at `60dccdf`.
 - Scope is operator-only, bounded ingestion of approved APK versions and typed scenarios, with immutable releases bound to the existing project and QA session. Web upload remains a separate checkpoint.
+- Verified with a controlled metadata executable and actual Unix socket. Passed
+  30 Android worker, 55 backend and 12 Chromium tests. See the
+  [catalog handover](docs/handover/2026-12-09-mq-srv-02-catalog.md) and
+  [draft PR #10](https://github.com/nexvary/Nexvary-mq/pull/10).
+- Live signed APK intake and browser upload approval remain open.

@@ -1,6 +1,6 @@
 # Current status
 
-Last updated 2026-12-07. Target version 0.1.0-alpha.
+Last updated 2026-12-09. Target version 0.1.0-alpha.
 
 Stage 0 governance is in the owner-approved initial commit on `main`. GitHub
 still defaults to `docs/stage-0-governance`. Updating the setting returned
@@ -90,3 +90,10 @@ real results and screenshots and exports JSON, HTML and Markdown.
 covers the known defect, cancellation, data persistence, authorization and
 the bilingual theme/viewport matrix. General catalog administration,
 uploads and production deployment remain open.
+
+The MQ-SRV-02 catalog checkpoint adds worker-owner intake for approved APK
+versions and typed scenarios. The worker can start from a private release
+bound to one project and QA session. Intake tests exercise the scope,
+digest and size checks and the live Unix socket with controlled SDK
+responses. Browser upload, general project editing and multi-worker
+allocation remain planned.

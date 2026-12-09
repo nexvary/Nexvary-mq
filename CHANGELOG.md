@@ -15,3 +15,4 @@
 - Added named loopback gateway identities, persistent project membership and QA session grants, transactional revocation, and protected receipt lookup.
 - Added an isolated deterministic Android scenario runner with validated actions, assertions, cancellation, deadlines and evidence hashes.
 - Connected authorized local Android test execution, cancellation, evidence and JSON/HTML/Markdown exports to the bilingual dashboard.
+- Added private Android catalog intake for approved APK versions and typed, project-scoped scenario releases.
