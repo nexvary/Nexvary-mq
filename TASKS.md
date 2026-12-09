@@ -98,3 +98,9 @@ results or commit until claimed. Record those fields in the claim.
   returned to ready, and inference requests were zero. See
   [handover and measured evidence](docs/handover/2026-12-09-mq-srv-02-review-timing.md)
   and [draft PR #12](https://github.com/nexvary/Nexvary-mq/pull/12).
+
+### MQ-SRV-03 local Android device monitoring claim
+
+- Assigned to Codex on `feat/mq-srv-03-android-device-monitor`, stacked on PR #12 at `e514123`.
+- Refresh observations for the assigned AVD while idle and show connection changes in the scoped dashboard. Refuse admission if the worker cannot establish fresh readiness.
+- Keep registration, allocation, leases and remote workers for subsequent checkpoints.
